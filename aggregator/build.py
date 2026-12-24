@@ -1,0 +1,162 @@
+"""Build the whole site.  Run:  python -m aggregator.build
+
+Options (all optional):
+  --fixtures DIR   read feeds from DIR/<feed id>.xml instead of the internet (for tests)
+  --feeds FILE     feed list (default feeds.json)
+  --config FILE    settings (default config.json)
+  --out DIR        where the finished site goes (default site)
+  --data DIR       where saved state goes (default data)
+  --now ISO_TIME   pretend it is this time (for tests)
+"""
+import argparse
+import json
+import os
+import shutil
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import render
+from .cluster import group
+from .feeds import fetch_all, load_json
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def read_json(path: Path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def merge_state(items: dict, new: list, now: datetime, keep_days: int) -> dict:
+    seen_titles = {(a["outlet"], a["title"].lower()) for a in items.values()}
+    for a in new:
+        key = (a["outlet"], a["title"].lower())
+        if a["url"] in items or key in seen_titles:
+            continue
+        items[a["url"]] = a
+        seen_titles.add(key)
+    cutoff = now - timedelta(days=keep_days)
+    return {u: a for u, a in items.items() if datetime.fromisoformat(a["pub"]) >= cutoff}
+
+
+def update_archive(data_dir: Path, clusters: list, ctx: render.Ctx, cfg: dict) -> None:
+    """Save each day's most widely reported stories. Past days stay as they were."""
+    today = ctx.now.astimezone(ctx.tz).date()
+    for d in (today, today - timedelta(days=1)):
+        ymd = d.isoformat()
+        mine = [
+            c for c in clusters
+            if c["n_outlets"] >= cfg["min_outlets_for_top"]
+            and datetime.fromisoformat(c["first"]).astimezone(ctx.tz).date() == d
+        ]
+        if not mine:
+            continue
+        path = data_dir / "archive" / f"{ymd}.json"
+        old = read_json(path, {}).get("clusters", [])
+        new_urls = {a["url"] for c in mine for a in c["articles"]}
+        kept = [c for c in old if not any(a["url"] in new_urls for a in c["articles"])]
+        merged = sorted(kept + mine, key=lambda c: (-c["n_outlets"], c["first"]))[: cfg["archive_top_count"]]
+        write_json(path, {"date": ymd, "clusters": merged})
+
+
+def load_archive(data_dir: Path) -> dict:
+    out = {}
+    for p in sorted((data_dir / "archive").glob("*.json")):
+        obj = read_json(p, None)
+        if obj and obj.get("clusters"):
+            out[obj["date"]] = obj["clusters"]
+    return out
+
+
+def health_table(health: list) -> str:
+    lines = ["| Feed | Status | Items | Note |", "|---|---|---|---|"]
+    for h in health:
+        lines.append(f"| {h['id']} | {'ok' if h['ok'] else 'ERROR'} | {h['items']} | {h['error'] or ''} |")
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--fixtures")
+    ap.add_argument("--feeds", default=str(ROOT / "feeds.json"))
+    ap.add_argument("--config", default=str(ROOT / "config.json"))
+    ap.add_argument("--out", default=str(ROOT / "site"))
+    ap.add_argument("--data", default=str(ROOT / "data"))
+    ap.add_argument("--now")
+    args = ap.parse_args(argv)
+
+    cfg = load_json(args.config)
+    feeds = load_json(args.feeds)["feeds"]
+    out, data_dir = Path(args.out), Path(args.data)
+    now = datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now else datetime.now(timezone.utc)
+    ctx = render.Ctx(cfg, feeds, now)
+
+    new_arts, health = fetch_all(feeds, cfg, now, fixtures=args.fixtures)
+    table = health_table(health)
+    print(table)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write("### Feed health\n\n" + table + "\n")
+    write_json(data_dir / "feed_health.json", health)
+
+    state = read_json(data_dir / "state.json", {"items": {}})
+    items = merge_state(state.get("items", {}), new_arts, now, cfg["keep_days"])
+    write_json(data_dir / "state.json", {"updated": now.isoformat(), "items": items})
+
+    cutoff = now - timedelta(hours=cfg["window_hours"])
+    window = [a for a in items.values() if datetime.fromisoformat(a["pub"]) >= cutoff]
+    if not window and not any(h["ok"] for h in health):
+        print("No feed worked and there is no saved data. Not publishing an empty site.", file=sys.stderr)
+        return 2
+
+    clusters = []
+    for lang in sorted({a["lang"] for a in window}):
+        clusters += group([a for a in window if a["lang"] == lang], cfg["similarity_threshold"], cfg["window_hours"])
+
+    top_cut = now - timedelta(hours=cfg["top_hours"])
+    top = [
+        c for c in clusters
+        if c["n_outlets"] >= cfg["min_outlets_for_top"] and datetime.fromisoformat(c["latest"]) >= top_cut
+    ]
+    top = sorted(top, key=lambda c: (c["n_outlets"], c["latest"]), reverse=True)[: cfg["top_count"]]
+    latest = sorted(clusters, key=lambda c: c["latest"], reverse=True)[: cfg["latest_count"]]
+
+    update_archive(data_dir, clusters, ctx, cfg)
+    archive = load_archive(data_dir)
+
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "archive").mkdir(parents=True)
+    for f in (ROOT / "static").iterdir():
+        shutil.copy(f, out / f.name)
+
+    (out / "index.html").write_text(render.home(ctx, top, latest), encoding="utf-8")
+    (out / "about.html").write_text(render.about(ctx), encoding="utf-8")
+    (out / "404.html").write_text(render.not_found(ctx), encoding="utf-8")
+    days = sorted(archive, reverse=True)
+    for ymd in days:
+        (out / "archive" / f"{ymd}.html").write_text(render.archive_day(ctx, ymd, archive[ymd]), encoding="utf-8")
+    (out / "archive" / "index.html").write_text(
+        render.archive_index(ctx, [(d, len(archive[d])) for d in days]), encoding="utf-8"
+    )
+    (out / "rss.xml").write_text(render.rss(ctx, top), encoding="utf-8")
+    (out / "robots.txt").write_text(render.robots(ctx), encoding="utf-8")
+    if ctx.site_url:
+        (out / "sitemap.xml").write_text(render.sitemap(ctx, days), encoding="utf-8")
+    write_json(out / "data.json", {"generated": now.isoformat(), "top": top, "latest": latest})
+
+    print(f"Built {len(clusters)} story groups ({len(top)} top) from {len(window)} headlines into {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
