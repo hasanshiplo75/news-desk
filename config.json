@@ -1,0 +1,17 @@
+{
+  "site_name": "নিউজ ডেস্ক",
+  "tagline": "এক জায়গায় সব বড় সংবাদের শিরোনাম",
+  "site_url": "",
+  "ui_lang": "bn",
+  "utc_offset_hours": 6,
+  "window_hours": 36,
+  "top_hours": 24,
+  "keep_days": 7,
+  "min_outlets_for_top": 2,
+  "similarity_threshold": 0.25,
+  "max_items_per_feed": 60,
+  "top_count": 30,
+  "latest_count": 80,
+  "archive_top_count": 30,
+  "user_agent": "NewsDeskBot/1.0 (headline aggregator; links back to original reports)"
+}

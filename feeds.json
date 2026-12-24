@@ -1,0 +1,17 @@
+{
+  "_note": "None of these URLs were tested when this file was written. The first build prints and saves a feed health report. Fix or remove any feed marked error. Set enabled to false to skip a feed. type is rss (RSS or Atom) or news_sitemap (Google News sitemap).",
+  "feeds": [
+    {"id": "prothom-alo",    "name": "প্রথম আলো",        "home": "https://www.prothomalo.com",     "url": "https://www.prothomalo.com/feed/",            "lang": "bn", "type": "rss", "enabled": true},
+    {"id": "bangla-tribune", "name": "বাংলা ট্রিবিউন",   "home": "https://www.banglatribune.com",  "url": "https://www.banglatribune.com/feed",          "lang": "bn", "type": "rss", "enabled": true},
+    {"id": "jagonews24",     "name": "জাগো নিউজ",        "home": "https://www.jagonews24.com",     "url": "https://www.jagonews24.com/rss/rss.xml",      "lang": "bn", "type": "rss", "enabled": true},
+    {"id": "dhaka-post",     "name": "ঢাকা পোস্ট",       "home": "https://www.dhakapost.com",      "url": "https://www.dhakapost.com/rss/rss.xml",       "lang": "bn", "type": "rss", "enabled": true},
+    {"id": "daily-bangladesh","name": "ডেইলি বাংলাদেশ",  "home": "https://www.daily-bangladesh.com","url": "https://www.daily-bangladesh.com/rss/rss.xml","lang": "bn", "type": "rss", "enabled": true},
+    {"id": "kaler-kantho",   "name": "কালের কণ্ঠ",       "home": "https://www.kalerkantho.com",    "url": "https://www.kalerkantho.com/rss.xml",         "lang": "bn", "type": "rss", "enabled": true},
+    {"id": "jugantor",       "name": "যুগান্তর",         "home": "https://www.jugantor.com",       "url": "https://www.jugantor.com/feed/rss.xml",       "lang": "bn", "type": "rss", "enabled": true},
+    {"id": "samakal",        "name": "সমকাল",            "home": "https://samakal.com",            "url": "https://samakal.com/rss.xml",                 "lang": "bn", "type": "rss", "enabled": true},
+    {"id": "prothom-alo-en", "name": "Prothom Alo English","home": "https://en.prothomalo.com",    "url": "https://en.prothomalo.com/feed/",             "lang": "en", "type": "rss", "enabled": true},
+    {"id": "dhaka-tribune",  "name": "Dhaka Tribune",    "home": "https://www.dhakatribune.com",   "url": "https://www.dhakatribune.com/articles.rss",   "lang": "en", "type": "rss", "enabled": true},
+    {"id": "tbs",            "name": "The Business Standard","home": "https://www.tbsnews.net",    "url": "https://www.tbsnews.net/rss.xml",             "lang": "en", "type": "rss", "enabled": true},
+    {"id": "daily-star",     "name": "The Daily Star",   "home": "https://www.thedailystar.net",   "url": "https://www.thedailystar.net/frontpage/rss.xml","lang": "en", "type": "rss", "enabled": false, "note": "One directory says this outlet has no official RSS feed. Try its news sitemap instead."}
+  ]
+}
