@@ -1,0 +1,24 @@
+name: probe-feeds
+
+# Tests every candidate news feed from GitHub's own servers and writes a report
+# to the run summary. Runs when the probe script changes, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/probe_feeds.py
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe feeds
+        run: PYTHONPATH=. python scripts/probe_feeds.py
