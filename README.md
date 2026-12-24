@@ -1,4 +1,4 @@
-# News Desk: a free news aggregator website
+# Beyond Bangla: a free news aggregator website
 
 This project collects headlines from Bangladeshi news outlets. It groups reports about the same event. It ranks events by how many outlets covered them. It publishes a fast static website twice an hour.
 
@@ -6,13 +6,15 @@ It costs nothing to run. It needs no server, no database and no paid AI.
 
 ## What the site shows
 
-- **Trending now**: a leaderboard of the stories the most outlets are reporting. One tab for the last hour, one for today. A second box lists the outlets that published the most headlines today. The "New" tag marks a story that started inside the window.
+- **Lead story**: one big banner at the top for the story the most outlets reported this hour (or today, if the hour is quiet). It has a photo, the headline, a short summary and, in small type, how many outlets reported it.
+- **Trending now**: a leaderboard of the stories the most outlets are reporting. One tab for the last hour, one for today. The number on the right of each row is how many outlets reported the story. A second box lists the outlets that published the most headlines today. The "New" tag marks a story that started inside the window.
 - **Top stories**: events covered by 2 or more outlets in the last 24 hours. The most widely reported come first.
 - **Latest**: every headline group, newest first.
+- Each list shows 8 rows at first. A "Show more" button opens the rest (`initial_rows` in `config.json`). Rows show the headline, the time and the number. They do not list outlet names.
 - **Archive**: one page per day with that day's most widely reported events. It grows by itself.
 - **About** page, `rss.xml`, `sitemap.xml`, `robots.txt` and search/language filters.
 
-It shows headlines and links to the original reports only. It does not copy article text or photos.
+It shows headlines and links to the original reports. For the lead story only, it also shows one photo and a short summary taken from the publisher (their feed, or the share tags on their story page), with a photo credit. The photo is linked from the publisher's site, not stored here. It does not copy article text.
 
 ## How it works
 
@@ -105,7 +107,8 @@ To run against the real feeds, use `python -m aggregator.build`.
 
 - Each outlet's website has terms of use. Read them. Some forbid automated reading or reuse of headlines.
 - The bot sends a clear name in its requests. It reads each feed about once an hour.
-- Never add outlet photos or full text. Link to the original instead.
+- Photos appear only in the lead banner, are linked from the publisher (never stored), and carry a credit. Do not add more photos or any full text. Link to the original instead. Before it opens a story page for a photo, the bot reads that site's robots.txt and skips the page if it is not allowed.
+- Hot-linking a publisher's photo is a gray area. If an outlet objects, switch its feed off in `feeds.json` or remove `img` handling in `aggregator/lead.py`.
 - Grouping is automatic and can be wrong. The About page says so.
 
 ## Making it earn money

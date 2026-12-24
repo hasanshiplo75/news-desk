@@ -1,5 +1,5 @@
 {
-  "site_name": "নিউজ ডেস্ক",
+  "site_name": "Beyond Bangla",
   "tagline": "এক জায়গায় সব বড় সংবাদের শিরোনাম",
   "site_url": "https://hasanshiplo75.github.io/news-desk",
   "ui_lang": "bn",
@@ -13,11 +13,12 @@
   "top_count": 30,
   "latest_count": 80,
   "archive_top_count": 30,
-  "user_agent": "NewsDeskBot/1.0 (headline aggregator; links back to original reports)",
+  "user_agent": "BeyondBanglaBot/1.0 (+https://hasanshiplo75.github.io/news-desk/; headline aggregator; links back to original reports)",
   "hour_window_minutes": 60,
-  "leaderboard_size": 10,
-  "active_outlets_size": 8,
+  "leaderboard_size": 8,
+  "active_outlets_size": 6,
   "google_per_run": 27,
   "google_delay_seconds": 3.0,
-  "google_slot_minutes": 30
+  "google_slot_minutes": 30,
+  "initial_rows": 8
 }
