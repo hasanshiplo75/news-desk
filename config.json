@@ -27,5 +27,5 @@
   "people_min_headlines": 2,
   "category_count": 30,
   "topic_page_stories": 30,
-  "poll_firebase_url": ""
+  "poll_firebase_url": "https://beyond-bangla-poll-default-rtdb.asia-southeast1.firebasedatabase.app"
 }

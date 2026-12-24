@@ -27,16 +27,18 @@ It shows headlines and links to the original reports. For the lead story only, i
 
 **Today's poll.** One question a day, rotating politics, economy, world. On some days it asks how important the day's biggest story of that section is. On other days it asks a balanced question from `polls.json` (`bank`). To write your own question for a date, add it under `overrides` in `polls.json`, with the date as the key. The day's poll is saved in `data/poll.json`, so it does not change while the day goes on.
 
-Votes are kept in the reader's own browser, one vote per browser. **Totals show only when a database address is set** in `config.json` as `poll_firebase_url` (a Firebase Realtime Database, free Spark plan). Until then, the reader sees their own answer and a note that totals are not shown. No numbers are ever made up. If you turn totals on, set these database rules, so a visitor can only add one to a count:
+Votes are kept in the reader's own browser, one vote per browser. **Totals show only when a database address is set** in `config.json` as `poll_firebase_url` (a Firebase Realtime Database, free Spark plan). Until then, the reader sees their own answer and a note that totals are not shown. No numbers are ever made up. This site's database is the Firebase project `beyond-bangla-poll` (Singapore, free Spark plan). Its rules are below. A visitor can read poll counts, and can only add exactly one to a count. Nobody can set, reset or delete a number, or write anywhere else:
 
 ```json
 {
   "rules": {
+    ".read": false,
+    ".write": false,
     "polls": {
       "$poll": {
+        ".read": true,
         "$opt": {
-          ".read": true,
-          ".write": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+          ".write": "$poll.matches(/^[0-9a-z-]{8,50}$/) && $opt.matches(/^[0-9]$/) && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
         }
       }
     }
