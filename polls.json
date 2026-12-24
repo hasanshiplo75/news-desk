@@ -1,0 +1,47 @@
+{
+  "_help": "The daily reader poll. 'overrides' lets you write a poll for one date by hand (key = YYYY-MM-DD, Dhaka time). 'bank' holds balanced questions that are used on some days. Every question needs a 'don't know' style option.",
+  "categories": ["politics", "economy", "international"],
+  "importance": {
+    "bn": {
+      "question": "এই খবরটি আপনার কাছে কতটা গুরুত্বপূর্ণ?",
+      "options": ["খুব গুরুত্বপূর্ণ", "কিছুটা গুরুত্বপূর্ণ", "গুরুত্বপূর্ণ নয়", "বলা কঠিন"]
+    },
+    "en": {
+      "question": "How important is this story to you?",
+      "options": ["Very important", "Somewhat important", "Not important", "Hard to say"]
+    }
+  },
+  "bank": {
+    "politics": [
+      {
+        "bn": {"question": "আগামী এক বছরে দেশের রাজনৈতিক পরিস্থিতি কেমন হবে বলে আপনি মনে করেন?", "options": ["আরও স্থিতিশীল হবে", "প্রায় একই থাকবে", "আরও অস্থির হবে", "বলা কঠিন"]},
+        "en": {"question": "How do you expect the political situation to be a year from now?", "options": ["More stable", "About the same", "More unsettled", "Hard to say"]}
+      },
+      {
+        "bn": {"question": "ভোট দেওয়ার সময় কোন বিষয়টি আপনার সিদ্ধান্তে সবচেয়ে বেশি প্রভাব ফেলে?", "options": ["প্রার্থীর ব্যক্তিগত সুনাম", "দলের নীতি ও ইশতেহার", "এলাকার উন্নয়নের প্রতিশ্রুতি", "অন্য কিছু"]},
+        "en": {"question": "What weighs most on your choice when you vote?", "options": ["The candidate's reputation", "The party's policies and manifesto", "Promises for local development", "Something else"]}
+      }
+    ],
+    "economy": [
+      {
+        "bn": {"question": "গত ছয় মাসে আপনার পরিবারের মাসিক খরচ কেমন বদলেছে?", "options": ["অনেক বেড়েছে", "কিছুটা বেড়েছে", "প্রায় একই আছে", "কমেছে"]},
+        "en": {"question": "How has your household's monthly spending changed in the last six months?", "options": ["Much higher", "Somewhat higher", "About the same", "Lower"]}
+      },
+      {
+        "bn": {"question": "আগামী ছয় মাসে দেশের অর্থনীতি কেমন হবে বলে মনে করেন?", "options": ["ভালো হবে", "প্রায় একই থাকবে", "খারাপ হবে", "বলা কঠিন"]},
+        "en": {"question": "How do you expect the economy to do over the next six months?", "options": ["Better", "About the same", "Worse", "Hard to say"]}
+      }
+    ],
+    "international": [
+      {
+        "bn": {"question": "বিশ্ব রাজনীতির কোন বিষয়টি বাংলাদেশের জন্য সবচেয়ে বেশি গুরুত্বপূর্ণ বলে আপনি মনে করেন?", "options": ["বাণিজ্য ও শুল্ক", "প্রবাসীদের কর্মসংস্থান", "জলবায়ু পরিবর্তন", "সীমান্ত ও নিরাপত্তা"]},
+        "en": {"question": "Which world issue matters most for Bangladesh?", "options": ["Trade and tariffs", "Jobs for migrant workers", "Climate change", "Borders and security"]}
+      },
+      {
+        "bn": {"question": "প্রতিবেশী দেশগুলোর সঙ্গে বাংলাদেশের সম্পর্ক এখন কেমন যাচ্ছে বলে মনে করেন?", "options": ["ভালো হচ্ছে", "আগের মতোই", "খারাপ হচ্ছে", "বলা কঠিন"]},
+        "en": {"question": "How do you see Bangladesh's ties with its neighbours right now?", "options": ["Improving", "About the same", "Getting worse", "Hard to say"]}
+      }
+    ]
+  },
+  "overrides": {}
+}

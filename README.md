@@ -7,15 +7,44 @@ It costs nothing to run. It needs no server, no database and no paid AI.
 ## What the site shows
 
 - **Lead story**: one big banner at the top for the story the most outlets reported this hour (or today, if the hour is quiet). It has a photo, the headline, a short summary and, in small type, how many outlets reported it.
-- **Trending now**: a leaderboard of the stories the most outlets are reporting. One tab for the last hour, one for today. The number on the right of each row is how many outlets reported the story. A second box lists the outlets that published the most headlines today. The "New" tag marks a story that started inside the window.
+- **Trending now**: a leaderboard of the stories the most outlets are reporting. One tab for the last hour, one for today. The number on the right of each row is how many outlets reported the story. Beside it sits **today's poll** (see below). The "New" tag marks a story that started inside the window.
+- **In the news** (আলোচনায়): a leaderboard of the people and subjects named in the most headlines in the last 24 hours. One tab for people, one for subjects. Each row links to `topic/<id>.html`, which lists that day's stories about it. It counts headlines that carry the name. It does not say anything for or against anyone.
 - **Top stories**: events covered by 2 or more outlets in the last 24 hours. The most widely reported come first.
-- **Latest**: every headline group, newest first.
+- **Latest stories**, with one tab per section: All, National, Politics, Economy, World, Sports, Entertainment. Each tab lists up to `category_count` stories (30), newest first.
 - Story page: click any row to open that story's own page on this site (story/<id>.html). It has a short summary on top and, below it, a link to every outlet's report. Those links open the outlet's own page in a new tab. The summary is the publisher's own line from its feed or share tag, with credit. When no outlet gives one, the page says how many outlets reported it. Links to outlets read through Google News go through news.google.com, which forwards to the outlet. Story pages exist for the stories on the home page and in the archive.
-Each list shows 8 rows at first. A "Show more" button opens the rest (`initial_rows` in `config.json`). Rows show the headline, the time and the number. They do not list outlet names.
+- Each list shows 8 rows at first. "Show more" opens the rest and the same button becomes "Show less" to close the list again (`initial_rows` in `config.json`). Rows show the headline, the time and the number. They do not list outlet names.
 - **Archive**: one page per day with that day's most widely reported events. It grows by itself.
-- **About** page, `rss.xml`, `sitemap.xml`, `robots.txt` and search/language filters.
+- **BN / EN** chips in the top bar show only Bangla or only English headlines. Press the lit chip again to see everything. The choice is remembered in the reader's browser. There is no search box.
+- **About** page, `rss.xml`, `sitemap.xml` and `robots.txt`.
 
 It shows headlines and links to the original reports. For the lead story only, it also shows one photo and a short summary taken from the publisher (their feed, or the share tags on their story page), with a photo credit. The photo is linked from the publisher's site, not stored here. It does not copy article text.
+
+## Sections, names and the poll
+
+**Sections.** A headline goes to a section by the words in it. The word lists are in `lexicon.json` (`categories`). A "strong" word counts 2 and a "weak" word counts 1. A headline needs one strong word, or 3 weak points, to leave National. A story with Bangladesh markers is never counted as World news. A story takes the section most of its headlines point to. This is a machine count and it gets some wrong. Open `lexicon.json` in GitHub, edit the lists and commit. The next build uses them.
+
+**People and subjects.** `lexicon.json` (`people` and `topics`) holds the names and their spellings in Bangla and English. Matching ignores word endings. Names carry no titles, so nothing goes out of date when someone changes office. Each build prints, in the run summary, word pairs that appear often and are in none of the lists. Add the useful ones.
+
+**Today's poll.** One question a day, rotating politics, economy, world. On some days it asks how important the day's biggest story of that section is. On other days it asks a balanced question from `polls.json` (`bank`). To write your own question for a date, add it under `overrides` in `polls.json`, with the date as the key. The day's poll is saved in `data/poll.json`, so it does not change while the day goes on.
+
+Votes are kept in the reader's own browser, one vote per browser. **Totals show only when a database address is set** in `config.json` as `poll_firebase_url` (a Firebase Realtime Database, free Spark plan). Until then, the reader sees their own answer and a note that totals are not shown. No numbers are ever made up. If you turn totals on, set these database rules, so a visitor can only add one to a count:
+
+```json
+{
+  "rules": {
+    "polls": {
+      "$poll": {
+        "$opt": {
+          ".read": true,
+          ".write": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+        }
+      }
+    }
+  }
+}
+```
+
+The poll is informal. Anyone can answer more than once by clearing their browser data, so it is not a scientific sample. The page says so.
 
 ## How it works
 

@@ -1,0 +1,1797 @@
+{
+ "_help": "Edit this file to change how stories are sorted and which names are counted. Matching ignores word endings. 'strong' words count 2, 'weak' words count 1. A headline needs 2 points to leave 'National'.",
+ "categories": {
+  "order": [
+   "sports",
+   "entertainment",
+   "economy",
+   "politics",
+   "international"
+  ],
+  "names": {
+   "all": {
+    "bn": "সব",
+    "en": "All"
+   },
+   "national": {
+    "bn": "জাতীয়",
+    "en": "National"
+   },
+   "politics": {
+    "bn": "রাজনীতি",
+    "en": "Politics"
+   },
+   "economy": {
+    "bn": "অর্থনীতি",
+    "en": "Economy"
+   },
+   "international": {
+    "bn": "আন্তর্জাতিক",
+    "en": "World"
+   },
+   "sports": {
+    "bn": "খেলাধুলা",
+    "en": "Sports"
+   },
+   "entertainment": {
+    "bn": "বিনোদন",
+    "en": "Entertainment"
+   }
+  },
+  "sports": {
+   "strong": [
+    "ক্রিকেট",
+    "ফুটবল",
+    "ম্যাচ",
+    "উইকেট",
+    "ব্যাটিং",
+    "বোলিং",
+    "ব্যাটার",
+    "বোলার",
+    "সেঞ্চুরি",
+    "ওয়ানডে",
+    "টি-টোয়েন্টি",
+    "টি টোয়েন্টি",
+    "টি২০",
+    "বিপিএল",
+    "বিগ ব্যাশ",
+    "আইপিএল",
+    "পিএসএল",
+    "টুর্নামেন্ট",
+    "ফিফা",
+    "বিশ্বকাপ",
+    "অলিম্পিক",
+    "চ্যাম্পিয়ন্স লিগ",
+    "লা লিগা",
+    "লা লিগ",
+    "প্রিমিয়ার লিগ",
+    "বাফুফে",
+    "বিসিবি",
+    "আইসিসি",
+    "গোলকিপার",
+    "ডি-থ্রি",
+    "ফাইনাল ম্যাচ",
+    "cricket",
+    "football",
+    "wicket",
+    "bpl",
+    "t20",
+    "odi",
+    "fifa",
+    "world cup",
+    "premier league",
+    "champions league",
+    "tournament",
+    "batter",
+    "bowler",
+    "century",
+    "icc"
+   ],
+   "weak": [
+    "টেস্ট",
+    "লিগ",
+    "গোল",
+    "ট্রফি",
+    "সিরিজ",
+    "কোচ",
+    "অধিনায়ক",
+    "রান",
+    "ফাইনাল",
+    "খেলোয়াড়",
+    "স্টেডিয়াম",
+    "match",
+    "trophy",
+    "series",
+    "coach",
+    "captain",
+    "stadium",
+    "league",
+    "final",
+    "goal"
+   ]
+  },
+  "entertainment": {
+   "strong": [
+    "সিনেমা",
+    "চলচ্চিত্র",
+    "নাটক",
+    "অভিনেতা",
+    "অভিনেত্রী",
+    "গায়ক",
+    "গায়িকা",
+    "সংগীত",
+    "ওটিটি",
+    "বলিউড",
+    "টলিউড",
+    "ঢালিউড",
+    "হলিউড",
+    "কনসার্ট",
+    "নায়িকা",
+    "চলচ্চিত্র উৎসব",
+    "ওয়েব সিরিজ",
+    "বিগ বস",
+    "রিয়েলিটি শো",
+    "movie",
+    "film",
+    "actor",
+    "actress",
+    "singer",
+    "bollywood",
+    "hollywood",
+    "concert",
+    "netflix",
+    "album",
+    "box office"
+   ],
+   "weak": [
+    "তারকা",
+    "গান",
+    "নায়ক",
+    "মুক্তি",
+    "পরিচালক",
+    "শুটিং",
+    "প্রেম",
+    "বিয়ে",
+    "বিচ্ছেদ",
+    "পুরস্কার",
+    "star",
+    "song",
+    "director",
+    "shooting",
+    "award",
+    "celebrity"
+   ]
+  },
+  "economy": {
+   "strong": [
+    "অর্থনীতি",
+    "অর্থনৈতিক",
+    "মূল্যস্ফীতি",
+    "দ্রব্যমূল্য",
+    "দাম",
+    "মূল্য",
+    "ডলার",
+    "রিজার্ভ",
+    "ব্যাংক",
+    "ব্যাংকিং",
+    "শেয়ার",
+    "শেয়ারবাজার",
+    "স্বর্ণ",
+    "সোনা",
+    "রুপা",
+    "রপ্তানি",
+    "আমদানি",
+    "বিনিয়োগ",
+    "বাজেট",
+    "জিডিপি",
+    "বাণিজ্য",
+    "শুল্ক",
+    "রাজস্ব",
+    "ঋণ",
+    "রেমিট্যান্স",
+    "প্রবাসী আয়",
+    "পোশাক খাত",
+    "গার্মেন্টস",
+    "ব্যবসা",
+    "বাজার",
+    "জ্বালানি",
+    "এলপিজি",
+    "গ্যাস",
+    "ডিজেল",
+    "পেট্রোল",
+    "সুদের হার",
+    "মুদ্রা",
+    "এনবিআর",
+    "বিডা",
+    "আইএমএফ",
+    "বিশ্বব্যাংক",
+    "এডিবি",
+    "কৃষি",
+    "চাল",
+    "পেঁয়াজ",
+    "ভোজ্যতেল",
+    "চিনি",
+    "লোডশেডিং",
+    "বিদ্যুৎ",
+    "economy",
+    "inflation",
+    "price",
+    "prices",
+    "dollar",
+    "reserve",
+    "bank",
+    "banking",
+    "stock",
+    "stocks",
+    "gold",
+    "export",
+    "exports",
+    "import",
+    "imports",
+    "investment",
+    "budget",
+    "gdp",
+    "trade",
+    "tariff",
+    "revenue",
+    "loan",
+    "remittance",
+    "garment",
+    "garments",
+    "market",
+    "fuel",
+    "lpg",
+    "imf",
+    "nbr"
+   ],
+   "weak": [
+    "টাকা",
+    "কোটি",
+    "লাখ",
+    "খাত",
+    "উৎপাদন",
+    "ব্যয়",
+    "চাকরি",
+    "বেতন",
+    "মজুরি",
+    "শ্রমিক",
+    "কারখানা",
+    "কোম্পানি",
+    "মুনাফা",
+    "লোকসান",
+    "tk",
+    "crore",
+    "lakh",
+    "sector",
+    "company",
+    "profit",
+    "job",
+    "jobs",
+    "wage"
+   ]
+  },
+  "politics": {
+   "strong": [
+    "বিএনপি",
+    "আওয়ামী লীগ",
+    "আওয়ামী",
+    "জামায়াত",
+    "জামাত",
+    "এনসিপি",
+    "জাতীয় নাগরিক পার্টি",
+    "জাতীয় পার্টি",
+    "জাপা",
+    "নির্বাচন",
+    "ভোট",
+    "তফসিল",
+    "নির্বাচন কমিশন",
+    "ইসি",
+    "সংসদ",
+    "সংসদ সদস্য",
+    "রাজনীতি",
+    "রাজনৈতিক",
+    "রাজনৈতিক দল",
+    "মন্ত্রিসভা",
+    "মনোনয়ন",
+    "মনোনয়নপত্র",
+    "প্রার্থী",
+    "ইউপি",
+    "ইউনিয়ন পরিষদ",
+    "সিটি করপোরেশন",
+    "হরতাল",
+    "অবরোধ",
+    "সমাবেশ",
+    "মিছিল",
+    "গণভোট",
+    "সংবিধান",
+    "সংস্কার",
+    "ফ্যাসিস্ট",
+    "নিষিদ্ধ লীগ",
+    "ছাত্রদল",
+    "ছাত্রলীগ",
+    "বৈষম্যবিরোধী",
+    "গণঅভ্যুত্থান",
+    "জুলাই সনদ",
+    "ট্রাইব্যুনাল",
+    "আইসিটি",
+    "bnp",
+    "awami league",
+    "jamaat",
+    "election",
+    "polls",
+    "parliament",
+    "cabinet",
+    "ncp",
+    "political",
+    "politics"
+   ],
+   "weak": [
+    "সরকার",
+    "নেতা",
+    "নেতাকর্মী",
+    "নেতৃত্ব",
+    "বিরোধী",
+    "ক্ষমতা",
+    "আন্দোলন",
+    "বিক্ষোভ",
+    "সংঘর্ষ",
+    "প্রধানমন্ত্রী",
+    "মন্ত্রী",
+    "প্রতিমন্ত্রী",
+    "উপদেষ্টা",
+    "রাষ্ট্রপতি",
+    "এমপি",
+    "government",
+    "party",
+    "leader",
+    "protest",
+    "pm",
+    "minister",
+    "adviser"
+   ]
+  },
+  "international": {
+   "strong": [
+    "যুক্তরাষ্ট্র",
+    "মার্কিন",
+    "আমেরিকা",
+    "ট্রাম্প",
+    "বাইডেন",
+    "হোয়াইট হাউস",
+    "রাশিয়া",
+    "রুশ",
+    "ইউক্রেন",
+    "পুতিন",
+    "জেলেনস্কি",
+    "ইসরায়েল",
+    "ইসরাইল",
+    "গাজা",
+    "ফিলিস্তিন",
+    "হামাস",
+    "লেবানন",
+    "ইরান",
+    "ইরাক",
+    "সিরিয়া",
+    "ইয়েমেন",
+    "তুরস্ক",
+    "সৌদি",
+    "আমিরাত",
+    "কাতার",
+    "কুয়েত",
+    "ওমান",
+    "মিসর",
+    "ভারত",
+    "ভারতীয়",
+    "পাকিস্তান",
+    "পাকিস্তানি",
+    "আফগানিস্তান",
+    "তালেবান",
+    "নেপাল",
+    "শ্রীলঙ্কা",
+    "ভুটান",
+    "মালদ্বীপ",
+    "মিয়ানমার",
+    "চীন",
+    "চীনা",
+    "তাইওয়ান",
+    "জাপান",
+    "দক্ষিণ কোরিয়া",
+    "উত্তর কোরিয়া",
+    "থাইল্যান্ড",
+    "ভিয়েতনাম",
+    "ইন্দোনেশিয়া",
+    "মালয়েশিয়া",
+    "সিঙ্গাপুর",
+    "ফিলিপাইন",
+    "অস্ট্রেলিয়া",
+    "ইউরোপ",
+    "ইউরোপীয়",
+    "ব্রিটেন",
+    "যুক্তরাজ্য",
+    "লন্ডন",
+    "ফ্রান্স",
+    "জার্মানি",
+    "ইতালি",
+    "স্পেন",
+    "কানাডা",
+    "ব্রাজিল",
+    "আর্জেন্টিনা",
+    "ভেনেজুয়েলা",
+    "আফ্রিকা",
+    "নাইজেরিয়া",
+    "সুদান",
+    "পেরু",
+    "চিলি",
+    "কলম্বিয়া",
+    "মেক্সিকো",
+    "কিউবা",
+    "বলিভিয়া",
+    "ইকুয়েডর",
+    "ইথিওপিয়া",
+    "কেনিয়া",
+    "মিসর",
+    "মরক্কো",
+    "আলজেরিয়া",
+    "লিবিয়া",
+    "জর্ডান",
+    "বাহরাইন",
+    "উজবেকিস্তান",
+    "কাজাখস্তান",
+    "বেলারুশ",
+    "পোল্যান্ড",
+    "সুইডেন",
+    "নরওয়ে",
+    "নেদারল্যান্ডস",
+    "গ্রিস",
+    "আয়ারল্যান্ড",
+    "নিউজিল্যান্ড",
+    "ক্যালিফোর্নিয়া",
+    "নিউইয়র্ক",
+    "টেক্সাস",
+    "কাশ্মীর",
+    "পাঞ্জাব",
+    "বেলুচিস্তান",
+    "খাইবার",
+    "কাবুল",
+    "করাচি",
+    "লাহোর",
+    "মুম্বাই",
+    "কলকাতা",
+    "ইউরো",
+    "হুথি",
+    "হিজবুল্লাহ",
+    "আইএইচএ",
+    "জাতিসংঘ",
+    "ন্যাটো",
+    "ইইউ",
+    "আসিয়ান",
+    "ব্রিকস",
+    "বিশ্বনেতা",
+    "দিল্লি",
+    "ওয়াশিংটন",
+    "বেইজিং",
+    "মস্কো",
+    "ইসলামাবাদ",
+    "us",
+    "usa",
+    "u.s.",
+    "america",
+    "american",
+    "trump",
+    "biden",
+    "russia",
+    "russian",
+    "ukraine",
+    "putin",
+    "israel",
+    "gaza",
+    "palestine",
+    "hamas",
+    "iran",
+    "iraq",
+    "syria",
+    "turkey",
+    "saudi",
+    "india",
+    "indian",
+    "pakistan",
+    "afghanistan",
+    "taliban",
+    "nepal",
+    "sri lanka",
+    "myanmar",
+    "china",
+    "chinese",
+    "japan",
+    "korea",
+    "europe",
+    "european",
+    "britain",
+    "uk",
+    "london",
+    "france",
+    "germany",
+    "canada",
+    "brazil",
+    "africa",
+    "un",
+    "nato",
+    "eu",
+    "asean",
+    "delhi",
+    "washington",
+    "beijing",
+    "moscow"
+   ],
+   "weak": [
+    "প্রেসিডেন্ট",
+    "যুদ্ধ",
+    "যুদ্ধবিরতি",
+    "সীমান্ত",
+    "কূটনৈতিক",
+    "দূতাবাস",
+    "ভিসা",
+    "অভিবাসী",
+    "শরণার্থী",
+    "সামরিক",
+    "সেনা",
+    "ক্ষেপণাস্ত্র",
+    "ড্রোন",
+    "পারমাণবিক",
+    "president",
+    "war",
+    "ceasefire",
+    "border",
+    "diplomat",
+    "embassy",
+    "visa",
+    "migrants",
+    "military",
+    "missile",
+    "drone",
+    "nuclear"
+   ]
+  },
+  "bd_markers": [
+   "বাংলাদেশ",
+   "বাংলাদেশি",
+   "বিজিবি",
+   "ইউপি",
+   "বিএনপি",
+   "আওয়ামী",
+   "জামায়াত",
+   "এনসিপি",
+   "বাফুফে",
+   "বিসিবি",
+   "বিপিএল",
+   "বিসিএস",
+   "ইসি",
+   "জাতীয় সংসদ",
+   "সচিবালয়",
+   "বঙ্গভবন",
+   "bangladesh",
+   "bangladeshi",
+   "dhaka",
+   "bgb",
+   "ঢাকা",
+   "গাজীপুর",
+   "নারায়ণগঞ্জ",
+   "নরসিংদী",
+   "মানিকগঞ্জ",
+   "মুন্সীগঞ্জ",
+   "কিশোরগঞ্জ",
+   "টাঙ্গাইল",
+   "ফরিদপুর",
+   "গোপালগঞ্জ",
+   "মাদারীপুর",
+   "শরীয়তপুর",
+   "রাজবাড়ী",
+   "চট্টগ্রাম",
+   "কক্সবাজার",
+   "কুমিল্লা",
+   "ফেনী",
+   "নোয়াখালী",
+   "লক্ষ্মীপুর",
+   "চাঁদপুর",
+   "ব্রাহ্মণবাড়িয়া",
+   "বান্দরবান",
+   "রাঙামাটি",
+   "খাগড়াছড়ি",
+   "সিলেট",
+   "মৌলভীবাজার",
+   "হবিগঞ্জ",
+   "সুনামগঞ্জ",
+   "রাজশাহী",
+   "নাটোর",
+   "নওগাঁ",
+   "চাঁপাইনবাবগঞ্জ",
+   "পাবনা",
+   "বগুড়া",
+   "সিরাজগঞ্জ",
+   "জয়পুরহাট",
+   "খুলনা",
+   "যশোর",
+   "সাতক্ষীরা",
+   "বাগেরহাট",
+   "কুষ্টিয়া",
+   "মেহেরপুর",
+   "চুয়াডাঙ্গা",
+   "ঝিনাইদহ",
+   "নড়াইল",
+   "মাগুরা",
+   "বরিশাল",
+   "ভোলা",
+   "পটুয়াখালী",
+   "পিরোজপুর",
+   "বরগুনা",
+   "ঝালকাঠি",
+   "রংপুর",
+   "দিনাজপুর",
+   "কুড়িগ্রাম",
+   "গাইবান্ধা",
+   "লালমনিরহাট",
+   "নীলফামারী",
+   "পঞ্চগড়",
+   "ঠাকুরগাঁও",
+   "ময়মনসিংহ",
+   "জামালপুর",
+   "নেত্রকোনা",
+   "শেরপুর"
+  ]
+ },
+ "people": [
+  {
+   "id": "sheikh-hasina",
+   "name": {
+    "bn": "শেখ হাসিনা",
+    "en": "Sheikh Hasina"
+   },
+   "aliases": [
+    "শেখ হাসিনা",
+    "হাসিনা",
+    "sheikh hasina",
+    "hasina"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "tarique-rahman",
+   "name": {
+    "bn": "তারেক রহমান",
+    "en": "Tarique Rahman"
+   },
+   "aliases": [
+    "তারেক রহমান",
+    "তারেক",
+    "tarique rahman",
+    "tarique",
+    "tarique rahman"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "khaleda-zia",
+   "name": {
+    "bn": "খালেদা জিয়া",
+    "en": "Khaleda Zia"
+   },
+   "aliases": [
+    "খালেদা জিয়া",
+    "খালেদা",
+    "khaleda zia",
+    "khaleda"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "ziaur-rahman",
+   "name": {
+    "bn": "জিয়াউর রহমান",
+    "en": "Ziaur Rahman"
+   },
+   "aliases": [
+    "জিয়াউর রহমান",
+    "প্রেসিডেন্ট জিয়া",
+    "ziaur rahman"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "sheikh-mujib",
+   "name": {
+    "bn": "শেখ মুজিবুর রহমান",
+    "en": "Sheikh Mujibur Rahman"
+   },
+   "aliases": [
+    "শেখ মুজিবুর রহমান",
+    "শেখ মুজিব",
+    "বঙ্গবন্ধু",
+    "sheikh mujib",
+    "mujibur rahman"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "yunus",
+   "name": {
+    "bn": "মুহাম্মদ ইউনূস",
+    "en": "Muhammad Yunus"
+   },
+   "aliases": [
+    "মুহাম্মদ ইউনূস",
+    "ড. ইউনূস",
+    "ইউনূস",
+    "yunus"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "shafiqur-rahman",
+   "name": {
+    "bn": "শফিকুর রহমান",
+    "en": "Shafiqur Rahman"
+   },
+   "aliases": [
+    "শফিকুর রহমান",
+    "shafiqur rahman"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "nahid-islam",
+   "name": {
+    "bn": "নাহিদ ইসলাম",
+    "en": "Nahid Islam"
+   },
+   "aliases": [
+    "নাহিদ ইসলাম",
+    "nahid islam"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "sarjis-alam",
+   "name": {
+    "bn": "সারজিস আলম",
+    "en": "Sarjis Alam"
+   },
+   "aliases": [
+    "সারজিস আলম",
+    "সারজিস",
+    "sarjis alam"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "hasnat-abdullah",
+   "name": {
+    "bn": "হাসনাত আবদুল্লাহ",
+    "en": "Hasnat Abdullah"
+   },
+   "aliases": [
+    "হাসনাত আবদুল্লাহ",
+    "হাসনাত",
+    "hasnat abdullah"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "nurul-haque-nur",
+   "name": {
+    "bn": "নুরুল হক নুর",
+    "en": "Nurul Haque Nur"
+   },
+   "aliases": [
+    "নুরুল হক নুর",
+    "নুরুল হক",
+    "ভিপি নুর",
+    "nurul haque nur"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "mirza-fakhrul",
+   "name": {
+    "bn": "মির্জা ফখরুল ইসলাম আলমগীর",
+    "en": "Mirza Fakhrul Islam Alamgir"
+   },
+   "aliases": [
+    "মির্জা ফখরুল",
+    "ফখরুল",
+    "mirza fakhrul"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "amir-khasru",
+   "name": {
+    "bn": "আমীর খসরু মাহমুদ চৌধুরী",
+    "en": "Amir Khasru Mahmud Chowdhury"
+   },
+   "aliases": [
+    "আমীর খসরু",
+    "আমির খসরু",
+    "amir khasru"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "salahuddin-ahmed",
+   "name": {
+    "bn": "সালাহউদ্দিন আহমদ",
+    "en": "Salahuddin Ahmed"
+   },
+   "aliases": [
+    "সালাহউদ্দিন আহমদ",
+    "সালাহউদ্দিন",
+    "salahuddin ahmed"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "rizvi",
+   "name": {
+    "bn": "রুহুল কবির রিজভী",
+    "en": "Ruhul Kabir Rizvi"
+   },
+   "aliases": [
+    "রুহুল কবির রিজভী",
+    "রিজভী",
+    "rizvi"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "gm-quader",
+   "name": {
+    "bn": "জি এম কাদের",
+    "en": "G M Quader"
+   },
+   "aliases": [
+    "জি এম কাদের",
+    "জিএম কাদের",
+    "g m quader",
+    "gm quader"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "asm-rob",
+   "name": {
+    "bn": "আ স ম আবদুর রব",
+    "en": "A S M Abdur Rob"
+   },
+   "aliases": [
+    "আ স ম আবদুর রব",
+    "আসম আবদুর রব",
+    "আবদুর রব",
+    "abdur rob"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "asif-nazrul",
+   "name": {
+    "bn": "আসিফ নজরুল",
+    "en": "Asif Nazrul"
+   },
+   "aliases": [
+    "আসিফ নজরুল",
+    "asif nazrul"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "catherine-pollard",
+   "name": {
+    "bn": "ক্যাথরিন পোলার্ড",
+    "en": "Catherine Pollard"
+   },
+   "aliases": [
+    "ক্যাথরিন পোলার্ড",
+    "catherine pollard"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "shamim-osman",
+   "name": {
+    "bn": "শামীম ওসমান",
+    "en": "Shamim Osman"
+   },
+   "aliases": [
+    "শামীম ওসমান",
+    "shamim osman"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "shama-obaed",
+   "name": {
+    "bn": "শামা ওবায়েদ",
+    "en": "Shama Obaed"
+   },
+   "aliases": [
+    "শামা ওবায়েদ",
+    "shama obaed"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "trump",
+   "name": {
+    "bn": "ডোনাল্ড ট্রাম্প",
+    "en": "Donald Trump"
+   },
+   "aliases": [
+    "ট্রাম্প",
+    "trump"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "modi",
+   "name": {
+    "bn": "নরেন্দ্র মোদি",
+    "en": "Narendra Modi"
+   },
+   "aliases": [
+    "মোদি",
+    "মোদী",
+    "নরেন্দ্র মোদি",
+    "modi"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "putin",
+   "name": {
+    "bn": "ভ্লাদিমির পুতিন",
+    "en": "Vladimir Putin"
+   },
+   "aliases": [
+    "পুতিন",
+    "putin"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "zelensky",
+   "name": {
+    "bn": "ভলোদিমির জেলেনস্কি",
+    "en": "Volodymyr Zelensky"
+   },
+   "aliases": [
+    "জেলেনস্কি",
+    "zelensky",
+    "zelenskyy"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "netanyahu",
+   "name": {
+    "bn": "বেনিয়ামিন নেতানিয়াহু",
+    "en": "Benjamin Netanyahu"
+   },
+   "aliases": [
+    "নেতানিয়াহু",
+    "netanyahu"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "xi-jinping",
+   "name": {
+    "bn": "শি জিনপিং",
+    "en": "Xi Jinping"
+   },
+   "aliases": [
+    "শি জিনপিং",
+    "জিনপিং",
+    "xi jinping"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "shehbaz-sharif",
+   "name": {
+    "bn": "শাহবাজ শরিফ",
+    "en": "Shehbaz Sharif"
+   },
+   "aliases": [
+    "শাহবাজ শরিফ",
+    "শেহবাজ শরিফ",
+    "shehbaz sharif",
+    "shahbaz sharif"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "asim-munir",
+   "name": {
+    "bn": "আসিম মুনির",
+    "en": "Asim Munir"
+   },
+   "aliases": [
+    "আসিম মুনির",
+    "asim munir"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "musk",
+   "name": {
+    "bn": "ইলন মাস্ক",
+    "en": "Elon Musk"
+   },
+   "aliases": [
+    "ইলন মাস্ক",
+    "ইলোন মাস্ক",
+    "elon musk",
+    "musk"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "shakib",
+   "name": {
+    "bn": "সাকিব আল হাসান",
+    "en": "Shakib Al Hasan"
+   },
+   "aliases": [
+    "সাকিব আল হাসান",
+    "সাকিব",
+    "shakib"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "tamim",
+   "name": {
+    "bn": "তামিম ইকবাল",
+    "en": "Tamim Iqbal"
+   },
+   "aliases": [
+    "তামিম ইকবাল",
+    "তামিম",
+    "tamim"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "mushfiqur",
+   "name": {
+    "bn": "মুশফিকুর রহিম",
+    "en": "Mushfiqur Rahim"
+   },
+   "aliases": [
+    "মুশফিকুর রহিম",
+    "মুশফিক",
+    "mushfiqur",
+    "mushfiq"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "litton",
+   "name": {
+    "bn": "লিটন দাস",
+    "en": "Litton Das"
+   },
+   "aliases": [
+    "লিটন দাস",
+    "লিটন",
+    "litton"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "mustafizur",
+   "name": {
+    "bn": "মোস্তাফিজুর রহমান",
+    "en": "Mustafizur Rahman"
+   },
+   "aliases": [
+    "মোস্তাফিজুর রহমান",
+    "মোস্তাফিজ",
+    "mustafizur",
+    "mustafiz"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "taskin",
+   "name": {
+    "bn": "তাসকিন আহমেদ",
+    "en": "Taskin Ahmed"
+   },
+   "aliases": [
+    "তাসকিন আহমেদ",
+    "তাসকিন",
+    "taskin"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "miraz",
+   "name": {
+    "bn": "মেহেদী হাসান মিরাজ",
+    "en": "Mehidy Hasan Miraz"
+   },
+   "aliases": [
+    "মেহেদী হাসান মিরাজ",
+    "মিরাজ",
+    "miraz",
+    "mehidy"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "shanto",
+   "name": {
+    "bn": "নাজমুল হোসেন শান্ত",
+    "en": "Najmul Hossain Shanto"
+   },
+   "aliases": [
+    "নাজমুল হোসেন শান্ত",
+    "নাজমুল হোসেন",
+    "najmul hossain shanto",
+    "shanto"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "rishad",
+   "name": {
+    "bn": "রিশাদ হোসেন",
+    "en": "Rishad Hossain"
+   },
+   "aliases": [
+    "রিশাদ হোসেন",
+    "রিশাদ",
+    "rishad"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "messi",
+   "name": {
+    "bn": "লিওনেল মেসি",
+    "en": "Lionel Messi"
+   },
+   "aliases": [
+    "মেসি",
+    "messi"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "ronaldo",
+   "name": {
+    "bn": "ক্রিস্টিয়ানো রোনালদো",
+    "en": "Cristiano Ronaldo"
+   },
+   "aliases": [
+    "রোনালদো",
+    "ronaldo"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "kohli",
+   "name": {
+    "bn": "বিরাট কোহলি",
+    "en": "Virat Kohli"
+   },
+   "aliases": [
+    "বিরাট কোহলি",
+    "কোহলি",
+    "kohli"
+   ],
+   "cat": "sports"
+  }
+ ],
+ "topics": [
+  {
+   "id": "bnp",
+   "name": {
+    "bn": "বিএনপি",
+    "en": "BNP"
+   },
+   "aliases": [
+    "বিএনপি",
+    "bnp"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "awami-league",
+   "name": {
+    "bn": "আওয়ামী লীগ",
+    "en": "Awami League"
+   },
+   "aliases": [
+    "আওয়ামী লীগ",
+    "আওয়ামী",
+    "লীগ",
+    "awami league"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "jamaat",
+   "name": {
+    "bn": "জামায়াতে ইসলামী",
+    "en": "Jamaat-e-Islami"
+   },
+   "aliases": [
+    "জামায়াত",
+    "জামাত",
+    "jamaat"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "ncp",
+   "name": {
+    "bn": "এনসিপি",
+    "en": "NCP"
+   },
+   "aliases": [
+    "এনসিপি",
+    "জাতীয় নাগরিক পার্টি",
+    "ncp"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "jatiya-party",
+   "name": {
+    "bn": "জাতীয় পার্টি",
+    "en": "Jatiya Party"
+   },
+   "aliases": [
+    "জাতীয় পার্টি",
+    "জাপা"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "elections",
+   "name": {
+    "bn": "নির্বাচন",
+    "en": "Elections"
+   },
+   "aliases": [
+    "নির্বাচন",
+    "ভোট",
+    "তফসিল",
+    "মনোনয়নপত্র",
+    "election",
+    "polls",
+    "voting"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "up-polls",
+   "name": {
+    "bn": "ইউপি নির্বাচন",
+    "en": "Union Parishad polls"
+   },
+   "aliases": [
+    "ইউপি নির্বাচন",
+    "ইউপি ভোট",
+    "ইউনিয়ন পরিষদ নির্বাচন",
+    "স্থানীয় সরকার নির্বাচন"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "hasina-return",
+   "name": {
+    "bn": "হাসিনার প্রত্যর্পণ ও ফেরা",
+    "en": "Hasina return and extradition"
+   },
+   "aliases": [
+    "প্রত্যর্পণ",
+    "হাসিনা ফিরলে",
+    "হাসিনা ফিরবেন",
+    "হাসিনা ফেরা",
+    "হাসিনা দেশে ফিরতে",
+    "extradition"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "tribunal",
+   "name": {
+    "bn": "আন্তর্জাতিক অপরাধ ট্রাইব্যুনাল",
+    "en": "War crimes tribunal"
+   },
+   "aliases": [
+    "ট্রাইব্যুনাল",
+    "চিফ প্রসিকিউটর",
+    "tribunal",
+    "prosecutor"
+   ],
+   "cat": "politics"
+  },
+  {
+   "id": "family-card",
+   "name": {
+    "bn": "ফ্যামিলি কার্ড",
+    "en": "Family card"
+   },
+   "aliases": [
+    "ফ্যামিলি কার্ড",
+    "family card"
+   ]
+  },
+  {
+   "id": "dollar-reserve",
+   "name": {
+    "bn": "ডলার ও রিজার্ভ",
+    "en": "Dollar and reserves"
+   },
+   "aliases": [
+    "ডলার",
+    "রিজার্ভ",
+    "dollar",
+    "reserve",
+    "reserves"
+   ],
+   "cat": "economy"
+  },
+  {
+   "id": "prices",
+   "name": {
+    "bn": "দ্রব্যমূল্য ও মূল্যস্ফীতি",
+    "en": "Prices and inflation"
+   },
+   "aliases": [
+    "দ্রব্যমূল্য",
+    "মূল্যস্ফীতি",
+    "বাজারদর",
+    "inflation"
+   ],
+   "cat": "economy"
+  },
+  {
+   "id": "gold",
+   "name": {
+    "bn": "স্বর্ণের দাম",
+    "en": "Gold price"
+   },
+   "aliases": [
+    "স্বর্ণ",
+    "সোনা",
+    "gold"
+   ],
+   "cat": "economy"
+  },
+  {
+   "id": "energy",
+   "name": {
+    "bn": "গ্যাস, বিদ্যুৎ ও জ্বালানি",
+    "en": "Gas, power and fuel"
+   },
+   "aliases": [
+    "গ্যাস",
+    "বিদ্যুৎ",
+    "জ্বালানি",
+    "এলপিজি",
+    "লোডশেডিং",
+    "ডিজেল",
+    "পেট্রোল",
+    "lpg",
+    "fuel",
+    "electricity",
+    "power cut"
+   ],
+   "cat": "economy"
+  },
+  {
+   "id": "banking",
+   "name": {
+    "bn": "ব্যাংকিং খাত",
+    "en": "Banking"
+   },
+   "aliases": [
+    "বাংলাদেশ ব্যাংক",
+    "ব্যাংকিং",
+    "বাণিজ্যিক ব্যাংক",
+    "ব্যাংক খাত",
+    "bangladesh bank",
+    "banking"
+   ],
+   "cat": "economy"
+  },
+  {
+   "id": "stock-market",
+   "name": {
+    "bn": "শেয়ারবাজার",
+    "en": "Stock market"
+   },
+   "aliases": [
+    "শেয়ারবাজার",
+    "ডিএসই",
+    "সিএসই",
+    "stock market",
+    "dse"
+   ],
+   "cat": "economy"
+  },
+  {
+   "id": "garments",
+   "name": {
+    "bn": "পোশাকশিল্প",
+    "en": "Garment industry"
+   },
+   "aliases": [
+    "পোশাক",
+    "গার্মেন্টস",
+    "garment",
+    "garments",
+    "rmg"
+   ],
+   "cat": "economy"
+  },
+  {
+   "id": "remittance",
+   "name": {
+    "bn": "রেমিট্যান্স",
+    "en": "Remittance"
+   },
+   "aliases": [
+    "রেমিট্যান্স",
+    "প্রবাসী আয়",
+    "remittance",
+    "remittances"
+   ],
+   "cat": "economy"
+  },
+  {
+   "id": "jobs-bcs",
+   "name": {
+    "bn": "বিসিএস ও নিয়োগ",
+    "en": "BCS and recruitment"
+   },
+   "aliases": [
+    "বিসিএস",
+    "নিয়োগ",
+    "bcs",
+    "recruitment"
+   ]
+  },
+  {
+   "id": "education",
+   "name": {
+    "bn": "শিক্ষা",
+    "en": "Education"
+   },
+   "aliases": [
+    "এসএসসি",
+    "এইচএসসি",
+    "পাঠ্যবই",
+    "পাঠ্যপুস্তক",
+    "ভর্তি পরীক্ষা",
+    "বিশ্ববিদ্যালয়",
+    "textbook",
+    "university",
+    "ssc",
+    "hsc"
+   ]
+  },
+  {
+   "id": "health",
+   "name": {
+    "bn": "স্বাস্থ্য",
+    "en": "Health"
+   },
+   "aliases": [
+    "স্বাস্থ্য",
+    "ডেঙ্গু",
+    "হাম",
+    "টিকা",
+    "চিকিৎসক",
+    "dengue",
+    "measles",
+    "vaccine"
+   ]
+  },
+  {
+   "id": "earthquake",
+   "name": {
+    "bn": "ভূমিকম্প",
+    "en": "Earthquake"
+   },
+   "aliases": [
+    "ভূমিকম্প",
+    "earthquake",
+    "tremor"
+   ]
+  },
+  {
+   "id": "floods-storms",
+   "name": {
+    "bn": "বন্যা ও ঘূর্ণিঝড়",
+    "en": "Floods and cyclones"
+   },
+   "aliases": [
+    "বন্যা",
+    "ঘূর্ণিঝড়",
+    "জলোচ্ছ্বাস",
+    "flood",
+    "cyclone",
+    "storm"
+   ]
+  },
+  {
+   "id": "weather",
+   "name": {
+    "bn": "আবহাওয়া ও শীত",
+    "en": "Weather and cold"
+   },
+   "aliases": [
+    "আবহাওয়া",
+    "শৈত্যপ্রবাহ",
+    "কুয়াশা",
+    "তাপপ্রবাহ",
+    "weather",
+    "cold wave",
+    "heatwave"
+   ]
+  },
+  {
+   "id": "accidents",
+   "name": {
+    "bn": "দুর্ঘটনা",
+    "en": "Accidents"
+   },
+   "aliases": [
+    "সড়ক দুর্ঘটনা",
+    "দুর্ঘটনা",
+    "লাইনচ্যুত",
+    "রেল যোগাযোগ",
+    "accident",
+    "derail",
+    "derailed"
+   ]
+  },
+  {
+   "id": "fire",
+   "name": {
+    "bn": "অগ্নিকাণ্ড",
+    "en": "Fires"
+   },
+   "aliases": [
+    "আগুন",
+    "অগ্নিকাণ্ড",
+    "fire",
+    "blaze"
+   ]
+  },
+  {
+   "id": "blasts",
+   "name": {
+    "bn": "বোমা ও বিস্ফোরণ",
+    "en": "Bombs and blasts"
+   },
+   "aliases": [
+    "ককটেল",
+    "বোমা",
+    "বিস্ফোরণ",
+    "bomb",
+    "blast",
+    "explosion"
+   ]
+  },
+  {
+   "id": "rohingya",
+   "name": {
+    "bn": "রোহিঙ্গা",
+    "en": "Rohingya"
+   },
+   "aliases": [
+    "রোহিঙ্গা",
+    "rohingya"
+   ]
+  },
+  {
+   "id": "cyber",
+   "name": {
+    "bn": "সাইবার নিরাপত্তা",
+    "en": "Cyber security"
+   },
+   "aliases": [
+    "সাইবার",
+    "হ্যাকার",
+    "হ্যাকিং",
+    "ডিজিটাল ব্যাংকিং",
+    "cyber",
+    "cyberattack",
+    "hacking"
+   ]
+  },
+  {
+   "id": "defence",
+   "name": {
+    "bn": "প্রতিরক্ষা ও যুদ্ধবিমান",
+    "en": "Defence and fighter jets"
+   },
+   "aliases": [
+    "যুদ্ধবিমান",
+    "প্রতিরক্ষা",
+    "ক্ষেপণাস্ত্র",
+    "fighter jet",
+    "fighter jets",
+    "defence",
+    "defense",
+    "missile"
+   ]
+  },
+  {
+   "id": "cricket",
+   "name": {
+    "bn": "ক্রিকেট",
+    "en": "Cricket"
+   },
+   "aliases": [
+    "ক্রিকেট",
+    "বিপিএল",
+    "বিগ ব্যাশ",
+    "ওয়ানডে",
+    "টি-টোয়েন্টি",
+    "টি২০",
+    "বিসিবি",
+    "cricket",
+    "bpl",
+    "t20",
+    "odi",
+    "bcb"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "football",
+   "name": {
+    "bn": "ফুটবল",
+    "en": "Football"
+   },
+   "aliases": [
+    "ফুটবল",
+    "বাফুফে",
+    "লা লিগা",
+    "চ্যাম্পিয়ন্স লিগ",
+    "প্রিমিয়ার লিগ",
+    "ফিফা",
+    "football",
+    "fifa",
+    "premier league",
+    "champions league"
+   ],
+   "cat": "sports"
+  },
+  {
+   "id": "india",
+   "name": {
+    "bn": "ভারত",
+    "en": "India"
+   },
+   "aliases": [
+    "ভারত",
+    "ভারতীয়",
+    "india",
+    "indian"
+   ]
+  },
+  {
+   "id": "china",
+   "name": {
+    "bn": "চীন",
+    "en": "China"
+   },
+   "aliases": [
+    "চীন",
+    "চীনা",
+    "china",
+    "chinese"
+   ]
+  },
+  {
+   "id": "us",
+   "name": {
+    "bn": "যুক্তরাষ্ট্র",
+    "en": "United States"
+   },
+   "aliases": [
+    "যুক্তরাষ্ট্র",
+    "মার্কিন",
+    "আমেরিকা",
+    "usa",
+    "american"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "pakistan",
+   "name": {
+    "bn": "পাকিস্তান",
+    "en": "Pakistan"
+   },
+   "aliases": [
+    "পাকিস্তান",
+    "পাকিস্তানি",
+    "pakistan",
+    "pakistani"
+   ]
+  },
+  {
+   "id": "middle-east",
+   "name": {
+    "bn": "মধ্যপ্রাচ্য",
+    "en": "Middle East"
+   },
+   "aliases": [
+    "গাজা",
+    "ইসরায়েল",
+    "ইসরাইল",
+    "ফিলিস্তিন",
+    "হামাস",
+    "ইরান",
+    "লেবানন",
+    "সিরিয়া",
+    "gaza",
+    "israel",
+    "palestine",
+    "hamas",
+    "iran",
+    "lebanon",
+    "syria"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "ukraine-war",
+   "name": {
+    "bn": "ইউক্রেন যুদ্ধ",
+    "en": "Ukraine war"
+   },
+   "aliases": [
+    "ইউক্রেন",
+    "রাশিয়া",
+    "ukraine",
+    "russia"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "un",
+   "name": {
+    "bn": "জাতিসংঘ",
+    "en": "United Nations"
+   },
+   "aliases": [
+    "জাতিসংঘ",
+    "united nations"
+   ],
+   "cat": "international"
+  },
+  {
+   "id": "christmas",
+   "name": {
+    "bn": "বড়দিন",
+    "en": "Christmas"
+   },
+   "aliases": [
+    "বড়দিন",
+    "খ্রিষ্টান",
+    "খ্রিস্টান",
+    "christmas",
+    "xmas"
+   ]
+  }
+ ]
+}

@@ -22,5 +22,10 @@
   "google_slot_minutes": 30,
   "initial_rows": 8,
   "story_fetch_per_run": 8,
-  "story_fetch_top": 15
+  "story_fetch_top": 15,
+  "people_size": 8,
+  "people_min_headlines": 2,
+  "category_count": 30,
+  "topic_page_stories": 30,
+  "poll_firebase_url": ""
 }
