@@ -48,6 +48,36 @@ Votes are kept in the reader's own browser, one vote per browser. **Totals show 
 
 The poll is informal. Anyone can answer more than once by clearing their browser data, so it is not a scientific sample. The page says so.
 
+## Facebook posting
+
+Each run, the build picks the biggest fresh story that many outlets reported and makes one picture card: the publisher's photo with a credit, the headline, and how many outlets reported it. When no usable photo is found, the card is text only. After the site is live, a second job (`post`) sends the card to your Facebook Page with the Graph API. The caption carries the link to the story page on this site and the photo credit.
+
+Nothing is posted until you add two secrets. Without them the job only says what it would post (see the run summary, section "Facebook"). The card images of each run are also kept for 2 days as a downloadable file named `social` on the run page (Actions, open a run, Artifacts).
+
+**Rules, all in `config.json`**
+
+- `social_min_outlets` 4: a story needs at least this many outlets.
+- `social_max_age_hours` 3 and `social_max_story_hours` 12: the story must be fresh.
+- `social_min_gap_minutes` 50 and `social_max_per_day` 10: at most one post about every hour, and a daily cap. Days follow Dhaka time.
+- `social_langs` `["bn"]`: add `"en"` to post English stories too.
+- `social_categories` `[]`: empty means all sections. Use `["politics", "economy"]` to limit them.
+- `social_skip_words`: stories with these words in the headline are never posted.
+- A story that was posted is never posted again, even when more outlets join it. What was posted is kept in `data/social.json` on the `data` branch.
+
+**Photos.** The photo comes from the publisher's feed or from the share tag of the outlet's own story page, with the outlet named on the card and in the caption. The build reads the outlet's robots.txt first and skips photos that are not allowed or are too small (under 480 px wide). The photo is drawn into the card that is sent to Facebook. The card is not published on this website. If an outlet objects, switch its feed off in `feeds.json`.
+
+**Setting it up once (about 15 minutes)**
+
+1. Make a Meta developer app (developers.facebook.com, type "Other" or "Business", use case "Manage everything on your Page"). Add yourself as admin. Keep it in development mode: a Page you manage yourself needs no app review.
+2. In the Graph API Explorer pick your app and your Page. Ask for the permissions `pages_show_list`, `pages_manage_posts` and `pages_read_engagement`.
+3. Make a long-lived Page access token. Get a long-lived user token with the "Access Token Debugger" (Extend), then call `/me/accounts` with it. The `access_token` shown next to your Page is the Page token. It does not expire while you stay an admin and the app stays active. The same call shows the Page `id`.
+4. In GitHub: Settings, Secrets and variables, Actions, New repository secret. Add `FB_PAGE_ID` (the Page id) and `FB_PAGE_TOKEN` (the Page token). Never put the token in a file in the repository.
+5. Run the workflow once by hand (Actions, build-and-deploy, Run workflow). The "Facebook" part of the summary says `live` and shows the post.
+
+If Facebook refuses (for example the token expired), the run shows a yellow warning with the reason. The site keeps building. Make a new token and replace the secret.
+
+Instagram is not wired in. It needs a Business or Creator account linked to the Page and a JPEG at a public address.
+
 ## How it works
 
 1. A GitHub Action wakes up twice an hour.
@@ -139,7 +169,7 @@ To run against the real feeds, use `python -m aggregator.build`.
 
 - Each outlet's website has terms of use. Read them. Some forbid automated reading or reuse of headlines.
 - The bot sends a clear name in its requests. It reads each feed about once an hour.
-- Photos appear only in the lead banner, are linked from the publisher (never stored), and carry a credit. Story pages show a short summary, with credit, and no photo. At most 8 outlet pages are read per run for summaries (story_fetch_per_run in config.json). Do not add more photos or any full text. Link to the original instead. Before it opens a story page for a photo, the bot reads that site's robots.txt and skips the page if it is not allowed.
+- Photos appear in the lead banner (linked from the publisher, never stored) and inside the Facebook cards (see "Facebook posting"). Both carry a credit. Story pages show a short summary, with credit, and no photo. At most 8 outlet pages are read per run for summaries (story_fetch_per_run in config.json). Do not add more photos or any full text. Link to the original instead. Before it opens a story page for a photo, the bot reads that site's robots.txt and skips the page if it is not allowed.
 - Hot-linking a publisher's photo is a gray area. If an outlet objects, switch its feed off in `feeds.json` or remove `img` handling in `aggregator/lead.py`.
 - Grouping is automatic and can be wrong. The About page says so.
 

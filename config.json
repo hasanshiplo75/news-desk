@@ -27,5 +27,29 @@
   "people_min_headlines": 2,
   "category_count": 30,
   "topic_page_stories": 30,
-  "poll_firebase_url": "https://beyond-bangla-poll-default-rtdb.asia-southeast1.firebasedatabase.app"
+  "poll_firebase_url": "https://beyond-bangla-poll-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "social_langs": [
+    "bn"
+  ],
+  "social_min_outlets": 4,
+  "social_max_age_hours": 3,
+  "social_max_story_hours": 12,
+  "social_max_per_run": 1,
+  "social_min_gap_minutes": 50,
+  "social_max_per_day": 10,
+  "social_page_fetch": 6,
+  "social_photo_tries": 3,
+  "social_categories": [],
+  "social_skip_words": [
+    "ধর্ষণ",
+    "ধর্ষিত",
+    "গণধর্ষণ",
+    "আত্মহত্যা",
+    "আত্মহননের",
+    "লাশ",
+    "বীভৎস",
+    "suicide",
+    "rape"
+  ],
+  "fb_graph_version": "v25.0"
 }
