@@ -35,6 +35,17 @@ UI = {
         "home": "প্রথম পাতা",
         "not_found": "পাতাটি পাওয়া যায়নি",
         "back": "প্রথম পাতায় ফিরুন",
+        "trending": "এখন সবচেয়ে আলোচিত",
+        "trending_nav": "আলোচিত",
+        "lb_note": "যে খবর যত বেশি সংবাদমাধ্যমে এসেছে, সে তত ওপরে।",
+        "lb_hour": "গত {n} ঘণ্টা",
+        "lb_minutes": "গত {n} মিনিট",
+        "lb_day": "আজ",
+        "lb_empty": "এই সময়ে একাধিক সংবাদমাধ্যমে আসা কোনো খবর নেই।",
+        "lb_new": "নতুন",
+        "lb_more": "আরও",
+        "lb_active": "আজ সবচেয়ে বেশি শিরোনাম প্রকাশ করেছে",
+        "lb_unit": "টি",
     },
     "en": {
         "top": "Top stories",
@@ -64,6 +75,17 @@ UI = {
         "home": "Home",
         "not_found": "Page not found",
         "back": "Back to the home page",
+        "trending": "Trending now",
+        "trending_nav": "Trending",
+        "lb_note": "The more outlets report a story, the higher it ranks.",
+        "lb_hour": "Last {n} h",
+        "lb_minutes": "Last {n} min",
+        "lb_day": "Today",
+        "lb_empty": "No story was reported by more than one outlet in this period.",
+        "lb_new": "New",
+        "lb_more": "more",
+        "lb_active": "Most headlines published today",
+        "lb_unit": "",
     },
 }
 
@@ -144,6 +166,7 @@ def page(ctx: Ctx, title: str, body: str, root: str = "", desc: str = "", canoni
   <div class="wrap bar">
     <a class="brand" href="{root or './'}">{esc(c['site_name'])}</a>
     <nav aria-label="main">
+      <a href="{root}#trending">{esc(t['trending_nav'])}</a>
       <a href="{root}#top">{esc(t['top'])}</a>
       <a href="{root}#latest">{esc(t['latest'])}</a>
       <a href="{root}archive/">{esc(t['archive'])}</a>
@@ -189,7 +212,76 @@ def card(ctx: Ctx, cl: dict, show_when: bool = True) -> str:
     )
 
 
-def home(ctx: Ctx, top: list, latest: list) -> str:
+def _window_label(ctx: Ctx, minutes: int) -> str:
+    if minutes % 60 == 0:
+        return ctx.t["lb_hour"].format(n=ctx.n(minutes // 60))
+    return ctx.t["lb_minutes"].format(n=ctx.n(minutes))
+
+
+def _lb_rows(ctx: Ctx, rows: list) -> str:
+    t = ctx.t
+    if not rows:
+        return f'<p class="empty">{esc(t["lb_empty"])}</p>'
+    top_n = max(r["n"] for r in rows)
+    out = []
+    for r in rows:
+        names = [ctx.outlet_name(o) for o in r["outlets"]]
+        shown = ", ".join(names[:4])
+        if len(names) > 4:
+            shown += f" +{ctx.n(len(names) - 4)}"
+        new = f'<span class="lb-new">{esc(t["lb_new"])}</span>' if r["is_new"] else ""
+        width = max(8, round(100 * r["n"] / top_n))
+        hay = " ".join([r["title"]] + names).lower()
+        out.append(
+            f'<li class="lb-row" data-lang="{esc(r["lang"])}" data-hay="{esc(hay)}">'
+            '<span class="lb-rank" aria-hidden="true"></span>'
+            '<div class="lb-main">'
+            f'<a class="lb-title" lang="{esc(r["lang"])}" href="{esc(href(r["url"]))}" target="_blank" rel="noopener noreferrer">{esc(r["title"])}</a>'
+            f'<div class="lb-sub">{new}<span>{esc(shown)}</span>'
+            f'<time datetime="{esc(r["latest"])}">{esc(ctx.when(r["latest"]))}</time></div>'
+            f'<div class="lb-bar" aria-hidden="true"><span style="width:{width}%"></span></div>'
+            "</div>"
+            f'<span class="lb-count" title="{esc(ctx.n(r["n"]))}{esc(t["outlets"])}">{esc(ctx.n(r["n"]))}'
+            f'<small>{esc(t["outlets"] if ctx.ui == "en" else "")}</small></span>'
+            "</li>"
+        )
+    return f'<ol class="lb-list">{"".join(out)}</ol>'
+
+
+def leaderboard(ctx: Ctx, lb: dict) -> str:
+    """The 'trending now' box: hot stories this hour and today, plus the busiest outlets."""
+    t = ctx.t
+    hour_label = _window_label(ctx, lb["minutes"])
+    active = lb["active_day"]
+    active_html = ""
+    if active:
+        peak = active[0][1] or 1
+        items = "".join(
+            f'<li><span class="la-name">{esc(ctx.outlet_name(o))}</span>'
+            f'<span class="la-bar" aria-hidden="true"><span style="width:{max(6, round(100 * n / peak))}%"></span></span>'
+            f'<span class="la-n">{esc(ctx.n(n))}</span></li>'
+            for o, n in active
+        )
+        active_html = f'<div class="lb-active"><h3>{esc(t["lb_active"])}</h3><ul>{items}</ul></div>'
+    return (
+        '<section id="trending" class="lb">'
+        f'<div class="lb-head"><h2>{esc(t["trending"])}</h2>'
+        '<div class="lb-tabs" role="group">'
+        f'<button type="button" data-lb="hour" aria-pressed="true">{esc(hour_label)}</button>'
+        f'<button type="button" data-lb="day" aria-pressed="false">{esc(t["lb_day"])}</button>'
+        "</div></div>"
+        f'<p class="muted lb-note">{esc(t["lb_note"])}</p>'
+        '<div class="lb-cols">'
+        '<div class="lb-boards">'
+        f'<div class="lb-panel" data-lb="hour"><h3 class="lb-sr">{esc(hour_label)}</h3>{_lb_rows(ctx, lb["hour"])}</div>'
+        f'<div class="lb-panel" data-lb="day"><h3 class="lb-sr">{esc(t["lb_day"])}</h3>{_lb_rows(ctx, lb["day"])}</div>'
+        "</div>"
+        f"{active_html}"
+        "</div></section>"
+    )
+
+
+def home(ctx: Ctx, top: list, latest: list, lb: dict = None) -> str:
     t = ctx.t
     filters = (
         '<div class="filters">'
@@ -205,6 +297,7 @@ def home(ctx: Ctx, top: list, latest: list) -> str:
     body = (
         f'<section class="hero"><h1>{esc(ctx.cfg["site_name"])}</h1><p>{esc(ctx.cfg["tagline"])}</p></section>'
         f"{filters}"
+        f"{leaderboard(ctx, lb) if lb else ''}"
         f'<section id="top"><h2>{esc(t["top"])}</h2><div class="grid">{top_html}</div></section>'
         f'<section id="latest"><h2>{esc(t["latest"])}</h2><div class="grid">{latest_html}</div></section>'
     )

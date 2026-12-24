@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import render
+from . import render, trending
 from .cluster import group
 from .feeds import fetch_all, load_json
 
@@ -130,6 +130,8 @@ def main(argv=None) -> int:
     top = sorted(top, key=lambda c: (c["n_outlets"], c["latest"]), reverse=True)[: cfg["top_count"]]
     latest = sorted(clusters, key=lambda c: c["latest"], reverse=True)[: cfg["latest_count"]]
 
+    lb = trending.build(clusters, now, ctx.tz, cfg)
+
     update_archive(data_dir, clusters, ctx, cfg)
     archive = load_archive(data_dir)
 
@@ -139,7 +141,7 @@ def main(argv=None) -> int:
     for f in (ROOT / "static").iterdir():
         shutil.copy(f, out / f.name)
 
-    (out / "index.html").write_text(render.home(ctx, top, latest), encoding="utf-8")
+    (out / "index.html").write_text(render.home(ctx, top, latest, lb), encoding="utf-8")
     (out / "about.html").write_text(render.about(ctx), encoding="utf-8")
     (out / "404.html").write_text(render.not_found(ctx), encoding="utf-8")
     days = sorted(archive, reverse=True)
@@ -152,9 +154,12 @@ def main(argv=None) -> int:
     (out / "robots.txt").write_text(render.robots(ctx), encoding="utf-8")
     if ctx.site_url:
         (out / "sitemap.xml").write_text(render.sitemap(ctx, days), encoding="utf-8")
-    write_json(out / "data.json", {"generated": now.isoformat(), "top": top, "latest": latest})
+    write_json(out / "data.json", {"generated": now.isoformat(), "top": top, "latest": latest, "trending": lb})
 
-    print(f"Built {len(clusters)} story groups ({len(top)} top) from {len(window)} headlines into {out}")
+    print(
+        f"Built {len(clusters)} story groups ({len(top)} top, "
+        f"{len(lb['hour'])} hot this hour, {len(lb['day'])} hot today) from {len(window)} headlines into {out}"
+    )
     return 0
 
 
