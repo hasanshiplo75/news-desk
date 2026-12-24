@@ -6,6 +6,7 @@ Options (all optional):
   --config FILE    settings (default config.json)
   --out DIR        where the finished site goes (default site)
   --data DIR       where saved state goes (default data)
+  --social-out DIR where the Facebook cards and queue.json go (default: social_out next to the site folder; not part of the site)
   --now ISO_TIME   pretend it is this time (for tests)
 """
 import argparse
@@ -16,7 +17,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import lead, polls, render, topics, trending
+from . import lead, polls, render, social, topics, trending
 from .cluster import group
 from .feeds import fetch_all, load_json
 
@@ -97,6 +98,7 @@ def main(argv=None) -> int:
     ap.add_argument("--config", default=str(ROOT / "config.json"))
     ap.add_argument("--out", default=str(ROOT / "site"))
     ap.add_argument("--data", default=str(ROOT / "data"))
+    ap.add_argument("--social-out")
     ap.add_argument("--now")
     args = ap.parse_args(argv)
 
@@ -171,6 +173,8 @@ def main(argv=None) -> int:
     )
     print(lead_line)
 
+    chosen, social_why = social.choose(clusters, now, cfg, social.read_state(data_dir), ctx.tz)
+
     update_archive(data_dir, clusters, ctx, cfg)
     archive = load_archive(data_dir)
 
@@ -180,7 +184,7 @@ def main(argv=None) -> int:
     pages = {}
     if ld and ld["id"] in by_id:
         pages[ld["id"]] = by_id[ld["id"]]
-    for c in top + latest:
+    for c in top + latest + chosen:
         pages.setdefault(c["id"], c)
     for r in lb["hour"] + lb["day"]:
         if r["id"] in by_id:
@@ -227,6 +231,27 @@ def main(argv=None) -> int:
             fh.write("\n**" + lead_line + "**\n\n**" + pages_line + "**\n\n" + cat_line + "\n\n" + people_line + "\n\n" + poll_line + "\n")
             if guess:
                 fh.write("\nWord pairs seen often that lexicon.json does not know yet: " + guess + "\n")
+
+    # Picture cards for Facebook. They go to a folder outside the site; a later workflow step posts them.
+    chrome = "" if args.fixtures else social.find_chrome()
+    try:
+        queue = social.make_cards(
+            chosen, ctx, lexicon, direct_ids, meta, now, cfg, Path(args.social_out) if args.social_out else out.parent / "social_out",
+            None if args.fixtures else lead.fetch_meta,
+            None if args.fixtures else social.fetch_image,
+            (lambda page, path: social.render_png(page, path, chrome)) if chrome else None,
+        )
+    except Exception as exc:  # cards are a bonus: they must never stop the site from being built
+        print(f"Cards failed: {exc}", file=sys.stderr)
+        queue = []
+    social_line = "Facebook cards: " + (
+        "; ".join(f"{q['n']} outlets, photo: {q['photo_credit'] or 'none'}, card: {'yes' if q['card'] else 'no'}" for q in queue)
+        if queue else f"none ({social_why or 'no card could be made'})"
+    )
+    print(social_line)
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write("\n" + social_line + "\n")
 
     meta = lead.prune_cache(meta, now)
     write_json(data_dir / "state.json", {"updated": now.isoformat(), "items": items, "meta": meta})
