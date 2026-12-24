@@ -1,0 +1,94 @@
+{
+  "feeds": [
+    {
+      "id": "prothom-alo",
+      "name": "প্রথম আলো",
+      "home": "https://example.com/prothom-alo",
+      "url": "https://example.com/prothom-alo.xml",
+      "lang": "bn",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "id": "jagonews24",
+      "name": "জাগো নিউজ",
+      "home": "https://example.com/jagonews24",
+      "url": "https://example.com/jagonews24.xml",
+      "lang": "bn",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "id": "dhaka-post",
+      "name": "ঢাকা পোস্ট",
+      "home": "https://example.com/dhaka-post",
+      "url": "https://example.com/dhaka-post.xml",
+      "lang": "bn",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "id": "kaler-kantho",
+      "name": "কালের কণ্ঠ",
+      "home": "https://example.com/kaler-kantho",
+      "url": "https://example.com/kaler-kantho.xml",
+      "lang": "bn",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "id": "dhaka-tribune",
+      "name": "Dhaka Tribune",
+      "home": "https://example.com/dhaka-tribune",
+      "url": "https://example.com/dhaka-tribune.xml",
+      "lang": "en",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "id": "prothom-alo-en",
+      "name": "Prothom Alo English",
+      "home": "https://example.com/prothom-alo-en",
+      "url": "https://example.com/prothom-alo-en.xml",
+      "lang": "en",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "id": "tbs",
+      "name": "The Business Standard",
+      "home": "https://example.com/tbs",
+      "url": "https://example.com/tbs.xml",
+      "lang": "en",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "id": "atom-test",
+      "name": "Atom Test",
+      "home": "https://example.com/atom-test",
+      "url": "https://example.com/atom-test.xml",
+      "lang": "en",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "id": "sitemap-test",
+      "name": "Sitemap Test",
+      "home": "https://example.com/sitemap-test",
+      "url": "https://example.com/sitemap-test.xml",
+      "lang": "en",
+      "type": "news_sitemap",
+      "enabled": true
+    },
+    {
+      "id": "broken-feed",
+      "name": "Broken Feed",
+      "home": "https://example.com/broken-feed",
+      "url": "https://example.com/broken-feed.xml",
+      "lang": "bn",
+      "type": "rss",
+      "enabled": true
+    }
+  ]
+}
