@@ -431,5 +431,165 @@ class LayoutTests(unittest.TestCase):
         self.assertIn('src="https://cdn.e.com/a.jpg?x=1&amp;y=2"', html_)
 
 
+class StoryPageTests(unittest.TestCase):
+    """Each story has its own page: summary on top, a new-tab link to every outlet below."""
+    NOW = __import__("datetime").datetime.fromisoformat("2026-12-24T09:00:00+00:00")
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.out, self.data = self.tmp / "site", self.tmp / "data"
+        args = ["--fixtures", str(FIX), "--feeds", str(ROOT / "tests/feeds.test.json"),
+                "--out", str(self.out), "--data", str(self.data), "--now", NOW]
+        self.assertEqual(build.main(args), 0)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def ctx(self):
+        from aggregator import render
+        cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+        feeds = [{"id": "d", "name": "Direct <Paper>"}, {"id": "g", "name": "Google Paper"}]
+        return render.Ctx(cfg, feeds, self.NOW)
+
+    def cluster(self):
+        arts = [
+            {"outlet": "d", "lang": "bn", "title": 'দাম বাড়ল "এলপিজির" <b>', "url": "https://d.example/a?x=1&y=2", "pub": "2026-12-24T08:00:00+00:00"},
+            {"outlet": "g", "lang": "bn", "title": "এলপিজির দাম বাড়ল", "url": "https://news.google.com/rss/articles/ABC?oc=5", "pub": "2026-12-24T08:30:00+00:00"},
+        ]
+        return {"id": "abc1234567", "lang": "bn", "title": arts[0]["title"], "rep_url": arts[0]["url"], "rep_outlet": "d",
+                "articles": arts, "outlets": ["d", "g"], "n_outlets": 2, "first": arts[0]["pub"], "latest": arts[1]["pub"]}
+
+    def test_summary_comes_first_then_every_outlet_link_in_a_new_tab(self):
+        from aggregator import render
+        html_ = render.story(self.ctx(), self.cluster(), {"desc": "ভোক্তা পর্যায়ে দাম বেড়েছে।", "credit": "d"})
+        self.assertLess(html_.index("ভোক্তা পর্যায়ে দাম বেড়েছে।"), html_.index('class="src-list"'))
+        self.assertEqual(html_.count('class="src-link"'), 2)
+        self.assertEqual(html_.count('target="_blank" rel="noopener noreferrer"'), 2)
+        self.assertIn('href="https://d.example/a?x=1&amp;y=2"', html_)
+        self.assertIn("https://news.google.com/rss/articles/ABC?oc=5", html_)
+        self.assertIn("Direct &lt;Paper&gt;", html_)  # outlet names are escaped
+        self.assertNotIn("<b>", html_)
+        self.assertNotIn('"এলপিজির"', html_)
+        self.assertIn("সারাংশের সূত্র: Direct &lt;Paper&gt;", html_)
+        self.assertIn("গুগল নিউজ", html_)  # says why some links pass through Google
+
+    def test_page_without_a_summary_says_so_plainly(self):
+        from aggregator import render
+        html_ = render.story(self.ctx(), self.cluster(), None)
+        self.assertIn("২টি সংবাদমাধ্যম এই খবর প্রকাশ করেছে", html_)
+        self.assertNotIn("সারাংশের সূত্র", html_)
+
+    def test_no_google_note_when_no_google_link(self):
+        from aggregator import render
+        cl = self.cluster()
+        cl["articles"] = cl["articles"][:1]
+        self.assertNotIn("গুগল নিউজ", render.story(self.ctx(), cl, None))
+
+    def test_every_home_link_goes_to_a_page_that_exists(self):
+        import re
+        page = (self.out / "index.html").read_text(encoding="utf-8")
+        ids = set(re.findall(r'href="story/([0-9a-f]+)\.html"', page))
+        self.assertGreaterEqual(len(ids), 6)
+        for cid in ids:
+            self.assertTrue((self.out / "story" / f"{cid}.html").exists(), cid)
+
+    def test_home_rows_do_not_open_outlet_pages_or_google(self):
+        page = (self.out / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("news.google.com", page)
+        self.assertNotIn('target="_blank"', page)
+        self.assertIn('class="lead-link" href="story/', page)
+        self.assertIn('class="lb-title"', page)
+
+    def test_lead_story_page_has_the_publisher_summary_and_all_outlet_links(self):
+        import re
+        page = (self.out / "index.html").read_text(encoding="utf-8")
+        cid = re.search(r'class="lead-link" href="story/([0-9a-f]+)\.html"', page).group(1)
+        story_page = (self.out / "story" / f"{cid}.html").read_text(encoding="utf-8")
+        self.assertIn("ভোক্তা পর্যায়ে ১২ কেজি এলপিজি", story_page)
+        self.assertEqual(story_page.count('class="src-link"'), 3)
+        self.assertIn('class="crumb"><a href="../">', story_page)  # path back home works from story/
+        self.assertIn('href="../style.css"', story_page)
+
+    def test_archive_rows_link_to_story_pages_too(self):
+        import re
+        page = (self.out / "archive" / "2026-12-24.html").read_text(encoding="utf-8")
+        ids = set(re.findall(r'href="\.\./story/([0-9a-f]+)\.html"', page))
+        self.assertTrue(ids)
+        for cid in ids:
+            self.assertTrue((self.out / "story" / f"{cid}.html").exists(), cid)
+
+    def test_rss_and_sitemap_point_at_story_pages(self):
+        rss = (self.out / "rss.xml").read_text(encoding="utf-8")
+        self.assertNotIn("example.com/jagonews24", rss)
+        self.assertIn("/story/", rss)
+
+    def test_story_ids_stay_the_same_between_runs(self):
+        before = sorted(p.name for p in (self.out / "story").iterdir())
+        args = ["--fixtures", str(FIX), "--feeds", str(ROOT / "tests/feeds.test.json"),
+                "--out", str(self.out), "--data", str(self.data), "--now", NOW]
+        self.assertEqual(build.main(args), 0)
+        self.assertEqual(before, sorted(p.name for p in (self.out / "story").iterdir()))
+
+    def test_sitemap_lists_story_pages_when_site_url_is_set(self):
+        from aggregator import render
+        xml = render.sitemap(self.ctx(), ["2026-12-24"], ["abc1234567"])
+        self.assertIn("/story/abc1234567.html", xml)
+
+
+class StorySummaryTests(unittest.TestCase):
+    NOW = __import__("datetime").datetime.fromisoformat("2026-12-24T09:00:00+00:00")
+
+    def cluster(self, desc=""):
+        arts = [
+            {"outlet": "g1", "url": "https://news.google.com/rss/articles/X", "title": "t", "pub": "2026-12-24T08:50:00+00:00"},
+            {"outlet": "direct-a", "url": "https://a.example/1", "title": "t", "pub": "2026-12-24T08:40:00+00:00", "desc": desc},
+            {"outlet": "direct-b", "url": "https://b.example/2", "title": "t", "pub": "2026-12-24T08:30:00+00:00"},
+        ]
+        return {"id": "c1", "articles": arts}
+
+    def test_feed_summary_is_used_without_any_page_fetch(self):
+        calls = []
+        got = lead.find_summary(self.cluster("Short feed summary that is long enough."), {"direct-a"}, {}, self.NOW, "ua",
+                                lambda u, ua: calls.append(u) or {}, {"left": 5})
+        self.assertEqual(got, {"desc": "Short feed summary that is long enough.", "credit": "direct-a"})
+        self.assertEqual(calls, [])
+
+    def test_no_fetch_without_a_fetcher_or_a_budget(self):
+        self.assertEqual(lead.find_summary(self.cluster(), {"direct-a"}, {}, self.NOW, "ua")["desc"], "")
+        calls = []
+        lead.find_summary(self.cluster(), {"direct-a"}, {}, self.NOW, "ua", lambda u, ua: calls.append(u) or {}, {"left": 0})
+        self.assertEqual(calls, [])
+
+    def test_page_summary_is_read_from_a_direct_outlet_only_and_the_budget_is_shared(self):
+        calls = []
+
+        def fake(url, ua):
+            calls.append(url)
+            return {"img": "", "desc": "Read from the outlet's own share tag."}
+
+        budget = {"left": 1}
+        cache = {}
+        got = lead.find_summary(self.cluster(), {"direct-a", "direct-b"}, cache, self.NOW, "ua", fake, budget)
+        self.assertEqual(got["credit"], "direct-a")
+        self.assertEqual(calls, ["https://a.example/1"])  # never the Google link
+        self.assertEqual(budget["left"], 0)
+        again = lead.find_summary(self.cluster(), {"direct-a"}, cache, self.NOW, "ua", fake, {"left": 0})
+        self.assertEqual(again["desc"], got["desc"])  # now served from the cache
+        self.assertEqual(len(calls), 1)
+
+    def test_only_google_links_means_no_fetch_and_no_summary(self):
+        cl = {"id": "c2", "articles": [{"outlet": "g1", "url": "https://news.google.com/rss/articles/X", "title": "t", "pub": "2026-12-24T08:50:00+00:00"}]}
+        calls = []
+        got = lead.find_summary(cl, {"direct-a"}, {}, self.NOW, "ua", lambda u, ua: calls.append(u) or {}, {"left": 5})
+        self.assertEqual((got["desc"], calls), ("", []))
+
+    def test_network_error_is_tolerated(self):
+        def boom(url, ua):
+            raise OSError("down")
+
+        got = lead.find_summary(self.cluster(), {"direct-a", "direct-b"}, {}, self.NOW, "ua", boom, {"left": 5})
+        self.assertEqual(got, {"desc": "", "credit": ""})
+
+
 if __name__ == "__main__":
     unittest.main()
