@@ -11,8 +11,23 @@
   }
   if (tabs.length) {
     tabs.forEach(function (b) { b.addEventListener("click", function () { showTab(b.getAttribute("data-lb")); }); });
-    showTab("hour");
+    // When nothing ranks in the last hour yet, open on today's board instead.
+    showTab(document.querySelector('.lb-panel[data-lb="hour"] .lb-row') ? "hour" : "day");
   }
+
+  // Lists show a few rows first. The button opens the rest. A search or language filter opens everything.
+  var lists = document.querySelectorAll(".list");
+  lists.forEach(function (s) {
+    var btn = s.querySelector(".more");
+    if (!btn) return;
+    s.setAttribute("data-collapsible", "1");
+    s.classList.add("collapsed");
+    btn.addEventListener("click", function () {
+      s.removeAttribute("data-collapsible");
+      s.classList.remove("collapsed");
+      btn.hidden = true;
+    });
+  });
 
   var q = document.getElementById("q");
   var buttons = document.querySelectorAll(".langs button");
@@ -20,10 +35,18 @@
   var lang = "all";
   function apply() {
     var term = q.value.trim().toLowerCase();
+    var filtering = term !== "" || lang !== "all";
     document.querySelectorAll(".card, .lb-row").forEach(function (c) {
       var okLang = lang === "all" || c.getAttribute("data-lang") === lang;
       var okText = !term || (c.getAttribute("data-hay") || "").indexOf(term) !== -1;
       c.hidden = !(okLang && okText);
+    });
+    lists.forEach(function (s) {
+      var btn = s.querySelector(".more");
+      if (!btn) return;
+      var closed = s.hasAttribute("data-collapsible");
+      s.classList.toggle("collapsed", closed && !filtering);
+      btn.hidden = !closed || filtering;
     });
   }
   q.addEventListener("input", apply);
