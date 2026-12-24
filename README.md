@@ -1,11 +1,12 @@
 # News Desk: a free news aggregator website
 
-This project collects headlines from Bangladeshi news outlets. It groups reports about the same event. It ranks events by how many outlets covered them. It publishes a fast static website every hour.
+This project collects headlines from Bangladeshi news outlets. It groups reports about the same event. It ranks events by how many outlets covered them. It publishes a fast static website twice an hour.
 
 It costs nothing to run. It needs no server, no database and no paid AI.
 
 ## What the site shows
 
+- **Trending now**: a leaderboard of the stories the most outlets are reporting. One tab for the last hour, one for today. A second box lists the outlets that published the most headlines today. The "New" tag marks a story that started inside the window.
 - **Top stories**: events covered by 2 or more outlets in the last 24 hours. The most widely reported come first.
 - **Latest**: every headline group, newest first.
 - **Archive**: one page per day with that day's most widely reported events. It grows by itself.
@@ -15,7 +16,7 @@ It shows headlines and links to the original reports only. It does not copy arti
 
 ## How it works
 
-1. A GitHub Action wakes up every hour.
+1. A GitHub Action wakes up twice an hour.
 2. It reads the RSS feeds listed in `feeds.json`.
 3. It groups similar headlines (plain word matching, no AI).
 4. It builds the HTML pages and publishes them on GitHub Pages.
@@ -35,17 +36,28 @@ You do these steps. I cannot log in to your accounts.
 8. Your site is now live at `https://YOUR-USERNAME.github.io/news-desk/`.
 9. Open `config.json`. Put that address in `site_url`. Save. This fixes the sitemap and the canonical links.
 
-After that, the site updates by itself every hour.
+After that, the site updates by itself twice an hour.
 
-## Fix the feeds (important, do this first)
+## The feeds: what works and what does not
 
-The feed addresses in `feeds.json` were **not tested** when this project was written. Some will be wrong. Some outlets have no RSS feed at all.
+Many Bangladeshi outlets sit behind **Cloudflare**. It shows GitHub's servers a "prove you are human" page (HTTP 403). A feed address can be perfect and still fail. Changing headers does not help, and we do not try to get around the check.
 
-1. Read the Feed health table from step 7.
-2. For each feed marked ERROR, open the outlet's website and look for an RSS link. Paste the working address into `feeds.json`.
-3. If an outlet has no RSS, look for a Google News sitemap and set `"type": "news_sitemap"`.
-4. Set `"enabled": false` for any feed you cannot fix.
-5. Add more outlets by copying a line. Each needs a unique `id`, a `name`, a `home` address, a `url` and a `lang` (`bn` or `en`).
+So `feeds.json` has two kinds of entries:
+
+- **Direct feeds.** The outlet's own RSS. Used wherever GitHub's servers can read it.
+- **Google News feeds** (`"gnews": true`). A Google News search for one outlet's site, such as `site:jugantor.com`. Google can be read from GitHub. The link goes through Google and lands on the outlet's own page. The build reads about half of them in each run, one at a time, 3 seconds apart. The other half is read in the next run, so every outlet is refreshed about once an hour. If Google asks it to slow down, it waits, tries once more, then stops for that run. Settings: `google_per_run`, `google_delay_seconds`, `google_slot_minutes` in `config.json`.
+- Titles that are page names, not headlines ("e-paper", "Page 3", a date bulletin), are dropped.
+- Four outlets are switched off because Google News lists nothing for them: Janakantha, Amar Desh, Bhorer Kagoj, Somoy TV. Their own sites block GitHub. Set `"enabled": true` to try again.
+
+Other feed options:
+
+- `"shift_hours": -6` fixes a feed that labels Dhaka time as UTC.
+- E-paper index pages are dropped automatically.
+- Set `"enabled": false` to skip a feed.
+
+### Check feeds from GitHub's own servers
+
+The workflow **probe-feeds** tests many outlets and writes a report to its run summary. It shows, for each outlet, the status, why it failed, how fresh the newest item is, and a sample title. It also reads robots.txt. It runs when `scripts/probe_feeds.py` changes, or by hand: Actions, probe-feeds, Run workflow. Edit the `OUTLETS` list in that file to test new outlets.
 
 ## Change the name and look
 
@@ -73,7 +85,7 @@ You do not need a CNAME file when you publish with a GitHub Actions workflow, as
 
 - Keep the repository **public**.
 - Do not add paid services.
-- GitHub may switch off scheduled workflows in a public repository after 60 days with no activity. This project pushes to the `data` branch every hour, which should count. Check the Actions tab once a month. If the schedule stopped, click **Run workflow** once.
+- GitHub may switch off scheduled workflows in a public repository after 60 days with no activity. This project pushes to the `data` branch twice an hour, which should count. Check the Actions tab once a month. If the schedule stopped, click **Run workflow** once.
 - If the site ever shows no stories, open the latest Actions run and read the Feed health table.
 
 ## Test it on your own computer
@@ -92,7 +104,7 @@ To run against the real feeds, use `python -m aggregator.build`.
 ## Be fair to the outlets
 
 - Each outlet's website has terms of use. Read them. Some forbid automated reading or reuse of headlines.
-- The bot sends a clear name in its requests. It reads each feed once an hour.
+- The bot sends a clear name in its requests. It reads each feed about once an hour.
 - Never add outlet photos or full text. Link to the original instead.
 - Grouping is automatic and can be wrong. The About page says so.
 

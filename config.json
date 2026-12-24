@@ -16,5 +16,8 @@
   "user_agent": "NewsDeskBot/1.0 (headline aggregator; links back to original reports)",
   "hour_window_minutes": 60,
   "leaderboard_size": 10,
-  "active_outlets_size": 8
+  "active_outlets_size": 8,
+  "google_per_run": 27,
+  "google_delay_seconds": 3.0,
+  "google_slot_minutes": 30
 }
