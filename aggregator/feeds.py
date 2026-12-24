@@ -141,9 +141,38 @@ def download(url: str, user_agent: str, timeout: int = 20) -> bytes:
     return raw
 
 
-# Daily e-paper index pages are not news headlines.
+# Pages that are not news headlines: e-paper issues, section pages, bulletins named by date.
 _EPAPER = re.compile(r"ই-?পেপার|e-?paper", re.I)
+_PAGE_NO = re.compile(r"(পাতা|\bpage)\s*[০-৯0-9]", re.I)
+_DATE_IN_TITLE = re.compile(
+    r"(জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)[\s,]*[০-৯0-9]{4}"
+    r"|[০-৯0-9]{1,2}\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s,]*20\d\d",
+    re.I,
+)
 NO_RETRY = (401, 403, 404, 410, 429)
+
+
+def is_junk_title(title: str, outlet_name: str = "") -> bool:
+    """True for titles that are page names, not headlines."""
+    if _EPAPER.search(title) or _PAGE_NO.search(title) or _DATE_IN_TITLE.search(title):
+        return True
+    if title.count(" / ") >= 2 or " // " in title or title.startswith(("Video Gallery", "সর্বশেষ খবর /")):
+        return True
+    if outlet_name and (title.startswith(outlet_name + " - ") or title.startswith(outlet_name + " / ")):
+        return True
+    return False
+
+
+def pick_due(feeds: list, now: datetime, per_run: int, slot_minutes: int = 30) -> tuple:
+    """Choose which Google News feeds to read this run. The start point moves every slot so each outlet gets its turn."""
+    n = len(feeds)
+    if per_run <= 0 or n <= per_run:
+        return list(feeds), []
+    start = (int(now.timestamp() // (slot_minutes * 60)) * per_run) % n
+    idx = [(start + i) % n for i in range(per_run)]
+    chosen = [feeds[i] for i in idx]
+    later = [f for i, f in enumerate(feeds) if i not in set(idx)]
+    return chosen, later
 
 
 def strip_source(title: str, source: str = "") -> str:
@@ -181,7 +210,7 @@ def _load_one(feed: dict, cfg: dict, fixtures, now: datetime, naive_tz: timezone
             if feed.get("gnews"):
                 title = strip_source(title, clean_title(row.get("source", "")))
             link = canon_url(row["link"])
-            if len(title) < 10 or not link or _EPAPER.search(title):
+            if len(title) < 10 or not link or is_junk_title(title, feed.get("name", "")):
                 continue
             pub = row["pub"] + shift if row["pub"] else now
             if pub > now + timedelta(hours=1):
@@ -211,19 +240,29 @@ def fetch_all(feeds: list, cfg: dict, now: datetime, fixtures=None):
     via_google = [f for f in active if f.get("gnews")]
     with ThreadPoolExecutor(max_workers=8) as pool:
         results = list(pool.map(lambda f: _load_one(f, cfg, fixtures, now, naive_tz), direct))
-    # Google News feeds go one at a time with a pause, and stop if Google asks us to slow down.
+    # Google News feeds: only some each run (the start point rotates), one at a time, with a pause.
+    # If Google says "too many requests", wait once and retry, then stop for this run.
+    per_run = 0 if fixtures else int(cfg.get("google_per_run", 27))
+    due, later = pick_due(via_google, now, per_run, int(cfg.get("google_slot_minutes", 30)))
+    delay = float(cfg.get("google_delay_seconds", 3.0))
     limited = False
-    for f in via_google:
+    for f in due:
         if limited:
             results.append(([], {"id": f["id"], "name": f["name"], "url": f["url"], "ok": False, "items": 0,
                                  "error": "skipped: Google News asked us to slow down", "ms": 0}))
             continue
         res = _load_one(f, cfg, fixtures, now, naive_tz)
+        if "429" in res[1]["error"] and not fixtures:
+            time.sleep(25)
+            res = _load_one(f, cfg, fixtures, now, naive_tz)
         results.append(res)
         if "429" in res[1]["error"] or "503" in res[1]["error"]:
             limited = True
         if not fixtures:
-            time.sleep(1.0)
+            time.sleep(delay)
+    for f in later:
+        results.append(([], {"id": f["id"], "name": f["name"], "url": f["url"], "ok": False, "later": True,
+                             "items": 0, "error": "", "ms": 0}))
     arts = [a for chunk, _ in results for a in chunk]
     health = [h for _, h in results]
     return arts, health

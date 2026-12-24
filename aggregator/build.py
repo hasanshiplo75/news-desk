@@ -79,7 +79,8 @@ def load_archive(data_dir: Path) -> dict:
 def health_table(health: list) -> str:
     lines = ["| Feed | Status | Items | Note |", "|---|---|---|---|"]
     for h in health:
-        lines.append(f"| {h['id']} | {'ok' if h['ok'] else 'ERROR'} | {h['items']} | {h['error'] or ''} |")
+        status = "ok" if h["ok"] else ("next hour" if h.get("later") else "ERROR")
+        lines.append(f"| {h['id']} | {status} | {h['items']} | {h['error'] or ''} |")
     return "\n".join(lines)
 
 
