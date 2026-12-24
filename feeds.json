@@ -397,7 +397,7 @@
    "url": "https://news.google.com/rss/search?q=site:maasranga.tv+when:1d&hl=bn&gl=BD&ceid=BD:bn",
    "lang": "bn",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -417,7 +417,7 @@
    "url": "https://news.google.com/rss/search?q=site:gazitv.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
    "lang": "bn",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -427,7 +427,7 @@
    "url": "https://news.google.com/rss/search?q=site:boishakhitv.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
    "lang": "bn",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -437,7 +437,7 @@
    "url": "https://news.google.com/rss/search?q=site:banglavision.tv+when:1d&hl=bn&gl=BD&ceid=BD:bn",
    "lang": "bn",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -467,7 +467,7 @@
    "url": "https://news.google.com/rss/search?q=site:jaijaidinbd.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
    "lang": "bn",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -487,7 +487,7 @@
    "url": "https://news.google.com/rss/search?q=site:dailysangram.info+when:1d&hl=bn&gl=BD&ceid=BD:bn",
    "lang": "bn",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -507,7 +507,7 @@
    "url": "https://news.google.com/rss/search?q=site:bangla.tbsnews.net+when:1d&hl=bn&gl=BD&ceid=BD:bn",
    "lang": "bn",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -527,7 +527,7 @@
    "url": "https://news.google.com/rss/search?q=site:voabangla.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
    "lang": "bn",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -617,7 +617,7 @@
    "url": "https://news.google.com/rss/search?q=site:theindependentbd.com+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
    "lang": "en",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -657,7 +657,7 @@
    "url": "https://news.google.com/rss/search?q=site:businesspostbd.com+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
    "lang": "en",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -677,7 +677,7 @@
    "url": "https://news.google.com/rss/search?q=site:dhakacourier.com.bd+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
    "lang": "en",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   },
   {
@@ -687,7 +687,7 @@
    "url": "https://news.google.com/rss/search?q=site:daily-bangladesh.com/english+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
    "lang": "en",
    "type": "rss",
-   "enabled": true,
+   "enabled": false,
    "gnews": true
   }
  ]

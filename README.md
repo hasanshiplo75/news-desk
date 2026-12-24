@@ -47,7 +47,7 @@ So `feeds.json` has two kinds of entries:
 - **Direct feeds.** The outlet's own RSS. Used wherever GitHub's servers can read it.
 - **Google News feeds** (`"gnews": true`). A Google News search for one outlet's site, such as `site:jugantor.com`. Google can be read from GitHub. The link goes through Google and lands on the outlet's own page. The build reads about half of them in each run, one at a time, 3 seconds apart. The other half is read in the next run, so every outlet is refreshed about once an hour. If Google asks it to slow down, it waits, tries once more, then stops for that run. Settings: `google_per_run`, `google_delay_seconds`, `google_slot_minutes` in `config.json`.
 - Titles that are page names, not headlines ("e-paper", "Page 3", a date bulletin), are dropped.
-- Four outlets are switched off because Google News lists nothing for them: Janakantha, Amar Desh, Bhorer Kagoj, Somoy TV. Their own sites block GitHub. Set `"enabled": true` to try again.
+- Sixteen outlets are switched off because Google News returned nothing for them in the last test: Janakantha, Amar Desh, Bhorer Kagoj, Somoy TV, Maasranga, Gazi TV, Boishakhi, BanglaVision, Jaijaidin, Daily Sangram, TBS Bangla, VOA Bangla, The Independent, The Business Post, Daily Bangladesh English, Dhaka Courier. Their own sites block GitHub or have no feed. Set `"enabled": true` in `feeds.json` to try one again.
 
 Other feed options:
 
