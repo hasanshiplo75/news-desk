@@ -24,7 +24,7 @@ from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 
-from aggregator.feeds import parse_feed
+from aggregator.feeds import parse_feed, strip_source
 
 SITE = "https://hasanshiplo75.github.io/news-desk/"
 BOT_UA = json.load(open("config.json", encoding="utf-8"))["user_agent"]
@@ -47,80 +47,52 @@ NOW = datetime.now(timezone.utc)
 BD = timezone(timedelta(hours=6))
 
 # id, name, language, home page, extra feed URLs worth trying first
+# Round 2: outlets that failed for a reason other than Cloudflare, plus new candidates.
 OUTLETS = [
-    ("prothom-alo", "প্রথম আলো", "bn", "https://www.prothomalo.com/", ["https://www.prothomalo.com/feed/"]),
-    ("bangla-tribune", "বাংলা ট্রিবিউন", "bn", "https://www.banglatribune.com/", ["https://www.banglatribune.com/feed"]),
-    ("jagonews24", "জাগো নিউজ", "bn", "https://www.jagonews24.com/", ["https://www.jagonews24.com/rss/rss.xml"]),
-    ("dhaka-post", "ঢাকা পোস্ট", "bn", "https://www.dhakapost.com/", ["https://www.dhakapost.com/rss/rss.xml"]),
-    ("daily-bangladesh", "ডেইলি বাংলাদেশ", "bn", "https://www.daily-bangladesh.com/", ["https://www.daily-bangladesh.com/rss/rss.xml"]),
-    ("kaler-kantho", "কালের কণ্ঠ", "bn", "https://www.kalerkantho.com/", ["https://www.kalerkantho.com/rss.xml"]),
-    ("jugantor", "যুগান্তর", "bn", "https://www.jugantor.com/", ["https://www.jugantor.com/feed/rss.xml"]),
-    ("samakal", "সমকাল", "bn", "https://samakal.com/", ["https://samakal.com/rss.xml"]),
-    ("ittefaq", "ইত্তেফাক", "bn", "https://www.ittefaq.com.bd/", []),
-    ("janakantha", "জনকণ্ঠ", "bn", "https://www.dailyjanakantha.com/", []),
-    ("naya-diganta", "নয়া দিগন্ত", "bn", "https://www.dailynayadiganta.com/", []),
     ("manab-zamin", "মানবজমিন", "bn", "https://mzamin.com/", []),
-    ("amar-desh", "আমার দেশ", "bn", "https://www.amardesh.com/", []),
+    ("amar-desh", "আমার দেশ", "bn", "https://www.amardesh.com.bd/", []),
     ("amader-shomoy", "আমাদের সময়", "bn", "https://www.dainikamadershomoy.com/", []),
-    ("inqilab", "ইনকিলাব", "bn", "https://dailyinqilab.com/", []),
-    ("sangbad", "সংবাদ", "bn", "https://sangbad.net.bd/", []),
-    ("bd-pratidin", "বাংলাদেশ প্রতিদিন", "bn", "https://www.bd-pratidin.com/", []),
-    ("banglanews24", "বাংলানিউজ২৪", "bn", "https://www.banglanews24.com/", []),
-    ("risingbd", "রাইজিংবিডি", "bn", "https://www.risingbd.com/", []),
-    ("bdnews24-bn", "বিডিনিউজ২৪", "bn", "https://bangla.bdnews24.com/", []),
-    ("daily-star-bn", "দ্য ডেইলি স্টার বাংলা", "bn", "https://bangla.thedailystar.net/", []),
-    ("dhaka-tribune-bn", "ঢাকা ট্রিবিউন বাংলা", "bn", "https://bangla.dhakatribune.com/", []),
-    ("kalbela", "কালবেলা", "bn", "https://www.kalbela.com/", []),
-    ("ajker-patrika", "আজকের পত্রিকা", "bn", "https://www.ajkerpatrika.com/", []),
     ("bhorer-kagoj", "ভোরের কাগজ", "bn", "https://www.bhorerkagoj.com/", []),
-    ("desh-rupantor", "দেশ রূপান্তর", "bn", "https://www.deshrupantor.com/", []),
     ("protidiner-bd", "প্রতিদিনের বাংলাদেশ", "bn", "https://www.protidinerbangladesh.com/", []),
-    ("jaijaidin", "যায়যায়দিন", "bn", "https://www.jaijaidinbd.com/", []),
     ("somoy-tv", "সময় টিভি", "bn", "https://www.somoynews.tv/", []),
-    ("jamuna-tv", "যমুনা টিভি", "bn", "https://jamuna.tv/", []),
-    ("channel-i", "চ্যানেল আই", "bn", "https://www.channelionline.com/", []),
     ("ekattor-tv", "একাত্তর টিভি", "bn", "https://ekattor.tv/", []),
-    ("ntv", "এনটিভি", "bn", "https://www.ntvbd.com/", []),
     ("rtv", "আরটিভি", "bn", "https://www.rtvonline.com/", []),
-    ("independent-tv", "ইন্ডিপেন্ডেন্ট টিভি", "bn", "https://www.itvbd.com/", []),
-    ("dbc-news", "ডিবিসি নিউজ", "bn", "https://www.dbcnews.tv/", []),
-    ("bbc-bangla", "বিবিসি বাংলা", "bn", "https://www.bbc.com/bengali", ["https://feeds.bbci.co.uk/bengali/rss.xml"]),
+    ("bdnews24-bn", "বিডিনিউজ২৪", "bn", "https://bangla.bdnews24.com/", []),
     ("dw-bangla", "ডয়চে ভেলে বাংলা", "bn", "https://www.dw.com/bn/", ["https://rss.dw.com/xml/rss-bn-all"]),
+    ("daily-star-bn", "দ্য ডেইলি স্টার বাংলা", "bn", "https://bangla.thedailystar.net/", []),
+    ("ntv", "এনটিভি", "bn", "https://www.ntvbd.com/", []),
     ("voa-bangla", "ভিওএ বাংলা", "bn", "https://www.voabangla.com/", []),
-    ("bss-bn", "বাসস বাংলা", "bn", "https://www.bssnews.net/bangla", []),
-    ("prothom-alo-en", "Prothom Alo English", "en", "https://en.prothomalo.com/", ["https://en.prothomalo.com/feed/"]),
-    ("dhaka-tribune", "Dhaka Tribune", "en", "https://www.dhakatribune.com/", ["https://www.dhakatribune.com/articles.rss"]),
-    ("tbs", "The Business Standard", "en", "https://www.tbsnews.net/", ["https://www.tbsnews.net/rss.xml"]),
-    ("daily-star", "The Daily Star", "en", "https://www.thedailystar.net/", ["https://www.thedailystar.net/frontpage/rss.xml", "https://www.thedailystar.net/rss.xml"]),
+    ("jaijaidin", "যায়যায়দিন", "bn", "https://www.jaijaidinbd.com", []),
+    ("naya-diganta", "নয়া দিগন্ত", "bn", "https://dailynayadiganta.com/", []),
+    ("dbc-news", "ডিবিসি নিউজ", "bn", "https://dbcnews.tv/", []),
+    ("news24", "নিউজ টোয়েন্টিফোর", "bn", "https://www.news24bd.tv/", []),
+    ("ekushey-tv", "একুশে টিভি", "bn", "https://ekusheytv.tv/", []),
+    ("maasranga", "মাছরাঙা টিভি", "bn", "https://www.maasranga.tv/", []),
+    ("desh-tv", "দেশ টিভি", "bn", "https://www.desh.tv/", []),
+    ("gazi-tv", "গাজী টিভি", "bn", "https://gazitv.com/", []),
+    ("boishakhi", "বৈশাখী টিভি", "bn", "https://www.boishakhitv.com/", []),
+    ("bangla-vision", "বাংলাভিশন", "bn", "https://www.banglavision.tv/", []),
+    ("the-report", "দ্য রিপোর্ট", "bn", "https://thereport24.com/", []),
+    ("bd-journal", "বিডি জার্নাল", "bn", "https://www.bd-journal.com/", []),
+    ("janomot", "দৈনিক জনমত", "bn", "https://dailyjanomot.com/", []),
     ("bdnews24", "bdnews24", "en", "https://bdnews24.com/", []),
-    ("new-age", "New Age", "en", "https://www.newagebd.net/", []),
-    ("independent", "The Independent", "en", "https://www.theindependentbd.com/", []),
+    ("tbs", "The Business Standard", "en", "https://www.tbsnews.net/", []),
+    ("daily-star", "The Daily Star", "en", "https://www.thedailystar.net/", []),
     ("financial-express", "The Financial Express", "en", "https://thefinancialexpress.com.bd/", []),
-    ("daily-sun", "Daily Sun", "en", "https://www.daily-sun.com/", []),
-    ("observer", "Daily Observer", "en", "https://www.observerbd.com/", []),
-    ("bss", "BSS", "en", "https://www.bssnews.net/", []),
     ("unb", "UNB", "en", "https://unb.com.bd/", []),
-    ("new-nation", "The New Nation", "en", "https://thedailynewnation.com/", []),
-    ("asian-age", "Daily Asian Age", "en", "https://dailyasianage.com/", []),
-    ("bangladesh-post", "Bangladesh Post", "en", "https://bangladeshpost.net/", []),
+    ("asian-age", "Daily Asian Age", "en", "https://dailyasianage.com/", ["https://dailyasianage.com/rss/feed.xml"]),
+    ("new-nation", "The New Nation", "en", "https://thedailynewnation.com/", ["https://thedailynewnation.com/news-sitemap.xml"]),
     ("business-post", "The Business Post", "en", "https://businesspostbd.com/", []),
-    ("netra-news", "Netra News", "en", "https://netra.news/", []),
-    ("jagonews24-en", "Jagonews24 English", "en", "https://www.jagonews24.com/english", []),
-    ("risingbd-en", "RisingBD English", "en", "https://www.risingbd.com/english", []),
-    ("bangla-tribune-en", "Bangla Tribune English", "en", "https://en.banglatribune.com/", []),
-    ("daily-bangladesh-en", "Daily Bangladesh English", "en", "https://en.daily-bangladesh.com/", []),
-    ("kaler-kantho-en", "Kaler Kantho English", "en", "https://www.kalerkantho.com/english", []),
+    ("bangladesh-post", "Bangladesh Post", "en", "https://bangladeshpost.net/", []),
+    ("independent", "The Independent", "en", "https://www.theindependentbd.com/", []),
+    ("daily-messenger", "Daily Messenger", "en", "https://dailymessengerbd.com/", []),
+    ("dhaka-courier", "Dhaka Courier", "en", "https://dhakacourier.com.bd/", []),
 ]
 
-# Aggregator feeds that might fill the gap for outlets that block our servers.
-GNEWS = [
-    ("gnews-top-bd-bn", "https://news.google.com/rss?hl=bn&gl=BD&ceid=BD:bn"),
-    ("gnews-top-bd-en", "https://news.google.com/rss?hl=en-BD&gl=BD&ceid=BD:en"),
-    ("gnews-site-jugantor", "https://news.google.com/rss/search?q=site:jugantor.com+when:1d&hl=bn&gl=BD&ceid=BD:bn"),
-    ("gnews-site-samakal", "https://news.google.com/rss/search?q=site:samakal.com+when:1d&hl=bn&gl=BD&ceid=BD:bn"),
-    ("gnews-site-kalerkantho", "https://news.google.com/rss/search?q=site:kalerkantho.com+when:1d&hl=bn&gl=BD&ceid=BD:bn"),
-    ("gnews-site-dhakatribune", "https://news.google.com/rss/search?q=site:dhakatribune.com+when:1d&hl=en-BD&gl=BD&ceid=BD:en"),
-]
+def google_feeds() -> list:
+    """The Google News feeds the real build will use, read from feeds.json."""
+    data = json.load(open("feeds.json", encoding="utf-8"))["feeds"]
+    return [(f["id"], f["url"]) for f in data if f.get("gnews") and f.get("enabled", True)]
 
 
 def short(text: str, n: int = 160) -> str:
@@ -204,9 +176,26 @@ class LinkFinder(HTMLParser):
                 self.found.append(url)
 
 
+class AnchorFinder(HTMLParser):
+    """Links in the page body that look like they lead to a feed or a feed list."""
+
+    def __init__(self, base):
+        super().__init__()
+        self.base, self.found = base, []
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "a":
+            return
+        href = dict(attrs).get("href") or ""
+        if re.search(r"(?i)(rss|/feed|\.xml)", href) and not re.search(r"(?i)(facebook|twitter|whatsapp|youtube|mailto|linkedin)", href):
+            url = urljoin(self.base, href)
+            if url.startswith("http") and url not in self.found:
+                self.found.append(url)
+
+
 def try_feed(url: str, naive_tz: timezone) -> dict:
     """Try both name profiles. Return what happened."""
-    out = {"url": url, "ok": False, "items": 0, "newest_h": None, "note": "", "profile": "", "tried": {}}
+    out = {"url": url, "ok": False, "items": 0, "titled": 0, "newest_h": None, "note": "", "profile": "", "sample": "", "stale": False, "tried": {}}
     for prof in ("compat", "bot"):
         res = fetch(url, prof)
         time.sleep(0.4)
@@ -214,22 +203,47 @@ def try_feed(url: str, naive_tz: timezone) -> dict:
             try:
                 rows = parse_feed(res["data"], naive_tz)
             except Exception as e:
-                out["tried"][prof] = f"200 but not a feed ({type(e).__name__})"
+                head = short(res["data"][:120].decode("utf-8", "ignore"), 90)
+                out["tried"][prof] = f"200 but not a feed ({type(e).__name__}): {head}"
+                out["note"] = out["tried"][prof]
                 continue
             dated = [r["pub"] for r in rows if r["pub"]]
-            out.update(ok=bool(rows), items=len(rows), profile=prof)
+            titled = [r for r in rows if len((r["title"] or "").strip()) >= 10]
+            out.update(items=len(rows), titled=len(titled), profile=prof, sample=short(titled[0]["title"], 70) if titled else "")
             if dated:
                 out["newest_h"] = round((NOW - max(dated)).total_seconds() / 3600, 1)
-            out["tried"][prof] = f"ok {len(rows)} items"
-            if rows:
+            if out["newest_h"] is not None and out["newest_h"] > 72:
+                out["stale"] = True
+                out["note"] = f"stale: newest item is {out['newest_h']} h old"
                 return out
-            out["tried"][prof] = "200 but empty feed"
+            if titled:
+                out["ok"] = True
+                return out
+            out["note"] = f"{len(rows)} items but no usable titles"
+            out["tried"][prof] = out["note"]
         else:
             out["tried"][prof] = reason(res)
             out["note"] = reason(res)
     if not out["note"]:
         out["note"] = " / ".join(out["tried"].values())
     return out
+
+
+def expand(url: str) -> list:
+    """If a link leads to an HTML page that lists feeds, return the feed links on it."""
+    res = fetch(url, "compat")
+    time.sleep(0.4)
+    if res["status"] != 200 or b"<html" not in res["data"][:1500].lower():
+        return []
+    body = res["data"].decode("utf-8", "ignore")
+    found = []
+    for finder in (LinkFinder(res["final"]), AnchorFinder(res["final"])):
+        try:
+            finder.feed(body)
+        except Exception:
+            pass
+        found += [u for u in finder.found if u not in found]
+    return found[:6]
 
 
 def probe_outlet(spec):
@@ -248,6 +262,7 @@ def probe_outlet(spec):
     time.sleep(0.4)
     # home page
     discovered = []
+    anchors = []
     home_ok = False
     for prof in ("compat", "bot"):
         h = fetch(home, prof)
@@ -255,12 +270,15 @@ def probe_outlet(spec):
         time.sleep(0.4)
         if h["status"] == 200:
             home_ok = True
-            lf = LinkFinder(h["final"])
-            try:
-                lf.feed(h["data"].decode("utf-8", "ignore"))
-            except Exception:
-                pass
+            body = h["data"].decode("utf-8", "ignore")
+            lf, af = LinkFinder(h["final"]), AnchorFinder(h["final"])
+            for finder in (lf, af):
+                try:
+                    finder.feed(body)
+                except Exception:
+                    pass
             discovered = lf.found[:6]
+            anchors = [u for u in af.found if u not in discovered][:3]
             break
         row["home_reason"] = reason(h)
     row["discovered"] = discovered
@@ -270,14 +288,26 @@ def probe_outlet(spec):
     for u in list(extra) + discovered:
         if u not in cands:
             cands.append(u)
+    for a in anchors:
+        if a not in cands:
+            cands.append(a)
     if home_ok or not cands:
         for p in COMMON_PATHS:
             u = origin + p
             if u not in cands:
                 cands.append(u)
-    limit = 8 if home_ok else 3
-    for u in cands[:limit]:
+    limit = 12 if home_ok else 3
+    i = 0
+    while i < len(cands) and i < limit + (4 if home_ok else 0):
+        u = cands[i]
+        i += 1
         r = try_feed(u, naive_tz)
+        if not r["ok"] and not r["stale"] and u in anchors:
+            for more in expand(u):
+                if more not in cands:
+                    cands.append(more)
+                    if len(cands) > 16:
+                        break
         if r["ok"]:
             allowed = "?" if rp is None else ("yes" if rp.can_fetch("*", u) and rp.can_fetch("NewsDeskBot", u) else "NO")
             r["robots"] = allowed
@@ -295,57 +325,65 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", help="JSON file with outlets, to override the built-in list (for tests)")
     ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--no-google", action="store_true")
     args = ap.parse_args()
     outlets = OUTLETS
-    gnews = GNEWS
+    gfeeds = [] if args.no_google else google_feeds()
     if args.list:
         outlets = [tuple(x) for x in json.load(open(args.list, encoding="utf-8"))["outlets"]]
-        gnews = []
+        gfeeds = []
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         rows = list(pool.map(probe_outlet, outlets))
 
     lines = []
     ok = [r for r in rows if r["working"]]
     bad = [r for r in rows if not r["working"]]
-    lines.append(f"### Probe result: {len(ok)} outlets with a working feed, {len(bad)} without\n")
-    lines.append("#### Working feeds\n")
-    lines.append("| Outlet | Lang | Feed URL | Items | Newest (h ago) | Robots | Needs |")
+    lines.append(f"### Probe result: {len(ok)} outlets with a fresh working feed, {len(bad)} without\n")
+    lines.append("#### Fresh working feeds\n")
+    lines.append("| Outlet | Feed URL | Items | Titled | Newest (h ago) | Robots | Sample title |")
     lines.append("|---|---|---|---|---|---|---|")
     for r in ok:
         for w in r["working"]:
-            lines.append(
-                f"| {r['id']} | {r['lang']} | {w['url']} | {w['items']} | {w['newest_h']} | {w.get('robots', '')} | {w['profile']} |"
-            )
-    lines.append("\n#### Outlets with no working feed\n")
-    lines.append("| Outlet | Home page (compat/bot) | Why | Tried |")
+            lines.append(f"| {r['id']} | {w['url']} | {w['items']} | {w['titled']} | {w['newest_h']} | {w.get('robots', '')} | {w['sample']} |")
+    lines.append("\n#### Outlets with no fresh working feed\n")
+    lines.append("| Outlet | Home (compat/bot) | Why | Tried |")
     lines.append("|---|---|---|---|")
     for r in bad:
         hs = f"{r['home_status'].get('compat', '')}/{r['home_status'].get('bot', '')}"
-        why = r.get("home_reason") or (r["failed"][0]["note"] if r["failed"] else "no feed found")
-        tried = "; ".join(f"{urlparse(f['url']).path or '/'}" for f in r["failed"][:5])
-        lines.append(f"| {r['id']} | {hs} | {short(why, 110)} | {short(tried, 80)} |")
-    lines.append("\n#### Feeds advertised on home pages (not counted above if they failed)\n")
+        best = next((f for f in r["failed"] if f.get("stale")), None) or (r["failed"][0] if r["failed"] else None)
+        why = r.get("home_reason") or (best["note"] if best else "no feed found")
+        tried = "; ".join((urlparse(f["url"]).netloc.replace("www.", "")[:18] + (urlparse(f["url"]).path or "/")) for f in r["failed"][:4])
+        lines.append(f"| {r['id']} | {hs} | {short(why, 120)} | {short(tried, 110)} |")
+    lines.append("\n#### Feed links advertised on home pages\n")
     for r in rows:
         if r["discovered"]:
             lines.append(f"- {r['id']}: " + ", ".join(r["discovered"][:4]))
-    if gnews:
-        lines.append("\n#### Google News fallback test\n")
-        lines.append("| Query | Status | Items | Has source tag | Sample title | Sample link |")
+    if gfeeds:
+        lines.append("\n#### Google News feeds used by the build\n")
+        lines.append("| Feed | Status | Items | Newer than 24 h | Newest (h) | Sample title |")
         lines.append("|---|---|---|---|---|---|")
-        for gid, url in gnews:
-            res = fetch(url, "compat", timeout=15)
-            time.sleep(0.5)
-            items, sample, link, has_src = 0, "", "", False
+        limited = False
+        for gid, url in gfeeds:
+            if limited:
+                lines.append(f"| {gid} | skipped (Google slowed us down) | | | | |")
+                continue
+            res = fetch(url, "compat", timeout=20)
+            time.sleep(1.0)
+            items, fresh, newest, sample = 0, 0, "", ""
             if res["status"] == 200:
                 try:
                     rr = parse_feed(res["data"], BD)
                     items = len(rr)
+                    dated = [x["pub"] for x in rr if x["pub"]]
+                    fresh = sum(1 for d in dated if (NOW - d) < timedelta(hours=24))
+                    newest = round((NOW - max(dated)).total_seconds() / 3600, 1) if dated else ""
                     if rr:
-                        sample, link = rr[0]["title"], rr[0]["link"]
-                    has_src = b"<source" in res["data"]
+                        sample = strip_source(rr[0]["title"], rr[0].get("source", ""))
                 except Exception as e:
                     sample = f"parse error {e}"
-            lines.append(f"| {gid} | {res['status'] or res['error'][:40]} | {items} | {has_src} | {short(sample, 90)} | {short(link, 70)} |")
+            elif res["status"] in (429, 503):
+                limited = True
+            lines.append(f"| {gid} | {res['status'] or res['error'][:40]} | {items} | {fresh} | {newest} | {short(sample, 70)} |")
     text = "\n".join(lines) + "\n"
     print(text)
     path = os.environ.get("GITHUB_STEP_SUMMARY")
