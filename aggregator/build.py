@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import render, trending
+from . import lead, render, trending
 from .cluster import group
 from .feeds import fetch_all, load_json
 
@@ -39,7 +39,13 @@ def merge_state(items: dict, new: list, now: datetime, keep_days: int) -> dict:
     seen_titles = {(a["outlet"], a["title"].lower()) for a in items.values()}
     for a in new:
         key = (a["outlet"], a["title"].lower())
-        if a["url"] in items or key in seen_titles:
+        old = items.get(a["url"])
+        if old is not None:
+            for k in ("img", "desc"):
+                if a.get(k) and not old.get(k):
+                    old[k] = a[k]
+            continue
+        if key in seen_titles:
             continue
         items[a["url"]] = a
         seen_titles.add(key)
@@ -111,7 +117,8 @@ def main(argv=None) -> int:
 
     state = read_json(data_dir / "state.json", {"items": {}})
     items = merge_state(state.get("items", {}), new_arts, now, cfg["keep_days"])
-    write_json(data_dir / "state.json", {"updated": now.isoformat(), "items": items})
+    meta = state.get("meta", {})  # photos and summaries read from story pages, kept for a few days
+    write_json(data_dir / "state.json", {"updated": now.isoformat(), "items": items, "meta": meta})
 
     cutoff = now - timedelta(hours=cfg["window_hours"])
     window = [a for a in items.values() if datetime.fromisoformat(a["pub"]) >= cutoff]
@@ -132,6 +139,21 @@ def main(argv=None) -> int:
     latest = sorted(clusters, key=lambda c: c["latest"], reverse=True)[: cfg["latest_count"]]
 
     lb = trending.build(clusters, now, ctx.tz, cfg)
+    direct_ids = {f["id"] for f in feeds if f.get("enabled", True) and not f.get("gnews")}
+    lb["lead"] = lead.pick(
+        lb, clusters, direct_ids, meta, now, cfg["user_agent"], None if args.fixtures else lead.fetch_meta
+    )
+    meta = lead.prune_cache(meta, now)
+    write_json(data_dir / "state.json", {"updated": now.isoformat(), "items": items, "meta": meta})
+    ld = lb["lead"]
+    lead_line = (
+        f"Lead story: {ld['n']} outlets, photo: {ld['credit'] or 'none'}, summary: {'yes' if ld['desc'] else 'no'}"
+        if ld else "Lead story: none (no story reported by 2 or more outlets)"
+    )
+    print(lead_line)
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write("\n**" + lead_line + "**\n")
 
     update_archive(data_dir, clusters, ctx, cfg)
     archive = load_archive(data_dir)

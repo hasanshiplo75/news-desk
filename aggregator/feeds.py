@@ -25,6 +25,44 @@ def _text(el) -> str:
     return (el.text or "").strip() if el is not None else ""
 
 
+_IMG_EXT = re.compile(r"\.(jpe?g|png|webp|gif|avif)(\?|$)", re.I)
+_IMG_TAG = re.compile(r"<img\b[^>]*?\bsrc=[\"']([^\"']+)[\"']", re.I)
+_BAD_IMG = re.compile(r"logo|placeholder|default[-_]?(image|og|thumb)|favicon|sprite|blank\.", re.I)
+DESC_MAX = 220
+
+
+def clean_img(url: str) -> str:
+    """Keep only an http(s) picture address. Anything else is dropped."""
+    url = html.unescape((url or "").strip())
+    if url.startswith("//"):
+        url = "https:" + url
+    if not url.startswith(("http://", "https://")) or len(url) > 500 or _BAD_IMG.search(url):
+        return ""
+    return url
+
+
+def clean_desc(raw: str, title: str = "") -> str:
+    """Turn an RSS description into one plain, short line. Returns '' if it adds nothing to the headline."""
+    s = raw or ""
+    if "&lt;" in s or "&amp;" in s:
+        s = html.unescape(s)
+    s = re.sub(r"<(script|style)\b.*?</\1>", " ", s, flags=re.S | re.I)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = html.unescape(s)
+    s = re.sub(r"\s+", " ", s).strip()
+    s = re.split(r"\bThe post\b.*?\bappeared first on\b", s)[0].strip()
+    s = re.sub(r"\s*(Read more|আরও পড়ুন|বিস্তারিত)[\s.…»>-]*$", "", s, flags=re.I).strip()
+    if len(s) < 25:
+        return ""
+    t = re.sub(r"\W+", "", title.lower())
+    if t and re.sub(r"\W+", "", s.lower()).startswith(t) and len(s) < len(title) + 25:
+        return ""  # the description only repeats the headline
+    if len(s) > DESC_MAX:
+        cut = s[:DESC_MAX].rsplit(" ", 1)[0].rstrip(" ,;:-–—")
+        s = cut + "…"
+    return s
+
+
 def parse_date(raw: str, naive_tz: timezone):
     """Return an aware UTC datetime, or None."""
     raw = (raw or "").strip()
@@ -66,7 +104,11 @@ def _parse_loose(data: bytes, naive_tz: timezone) -> list:
         block = m.group(1)
         link = _tag(block, "link") or (_tag(block, "guid") if _tag(block, "guid").startswith("http") else "")
         pub = _tag(block, "pubDate") or _tag(block, "dc:date") or _tag(block, "published")
-        out.append({"title": _tag(block, "title"), "link": link, "pub": parse_date(pub, naive_tz), "source": _tag(block, "source")})
+        m = re.search(r"<(?:media:content|media:thumbnail|enclosure)\b[^>]*?\burl=[\"']([^\"']+)[\"']", block, re.I)
+        raw_desc = _tag(block, "description") or _tag(block, "content:encoded")
+        img = m.group(1) if m else ((_IMG_TAG.search(raw_desc) or [None, ""])[1] if raw_desc else "")
+        out.append({"title": _tag(block, "title"), "link": link, "pub": parse_date(pub, naive_tz),
+                    "source": _tag(block, "source"), "img": img, "desc": raw_desc})
     return out
 
 
@@ -85,7 +127,10 @@ def parse_feed(data: bytes, naive_tz: timezone) -> list:
         for url in root:
             if _local(url.tag) != "url":
                 continue
-            loc = title = pub = ""
+            loc = title = pub = img = ""
+            for el in url:
+                if _local(el.tag) == "image" and not img:
+                    img = next((_text(x) for x in el if _local(x.tag) == "loc"), "")
             for el in url.iter():
                 n = _local(el.tag)
                 if n == "loc" and not loc:
@@ -94,12 +139,21 @@ def parse_feed(data: bytes, naive_tz: timezone) -> list:
                     title = _text(el)
                 elif n == "publication_date" and not pub:
                     pub = _text(el)
-            out.append({"title": title, "link": loc, "pub": parse_date(pub, naive_tz), "source": ""})
+            out.append({"title": title, "link": loc, "pub": parse_date(pub, naive_tz), "source": "", "img": img, "desc": ""})
         return out
     for el in root.iter():
         if _local(el.tag) not in ("item", "entry"):
             continue
-        title = link = pub = guid = source = ""
+        title = link = pub = guid = source = img = raw_desc = raw_enc = ""
+        for d in el.iter():
+            if img:
+                break
+            dn = _local(d.tag)
+            u = (d.get("url") or "").strip()
+            if dn in ("content", "thumbnail", "enclosure") and u:
+                typ, med = (d.get("type") or "").lower(), (d.get("medium") or "").lower()
+                if dn == "thumbnail" or typ.startswith("image/") or med == "image" or _IMG_EXT.search(u):
+                    img = u
         for ch in el:
             n = _local(ch.tag)
             if n == "title" and not title:
@@ -117,9 +171,18 @@ def parse_feed(data: bytes, naive_tz: timezone) -> list:
                 pub = _text(ch)
             elif n == "source" and not source:
                 source = _text(ch)
+            elif n in ("description", "summary") and not raw_desc:
+                raw_desc = "".join(ch.itertext())
+            elif n == "encoded" and not raw_enc:
+                raw_enc = "".join(ch.itertext())
         if not link and guid.startswith("http"):
             link = guid
-        out.append({"title": title, "link": link, "pub": parse_date(pub, naive_tz), "source": source})
+        text = raw_desc or raw_enc
+        if not img and text:
+            m = _IMG_TAG.search(text) or _IMG_TAG.search(html.unescape(text))
+            img = m.group(1) if m else ""
+        out.append({"title": title, "link": link, "pub": parse_date(pub, naive_tz), "source": source,
+                    "img": img, "desc": text})
     return out
 
 
@@ -215,16 +278,22 @@ def _load_one(feed: dict, cfg: dict, fixtures, now: datetime, naive_tz: timezone
             pub = row["pub"] + shift if row["pub"] else now
             if pub > now + timedelta(hours=1):
                 pub = now
-            arts.append(
-                {
-                    "url": link,
-                    "title": title,
-                    "outlet": feed["id"],
-                    "lang": feed.get("lang") or guess_lang(title),
-                    "pub": pub.isoformat(),
-                    "seen": now.isoformat(),
-                }
-            )
+            art = {
+                "url": link,
+                "title": title,
+                "outlet": feed["id"],
+                "lang": feed.get("lang") or guess_lang(title),
+                "pub": pub.isoformat(),
+                "seen": now.isoformat(),
+            }
+            if not feed.get("gnews"):  # Google News rows carry no photo and no real summary
+                img = clean_img(row.get("img", ""))
+                desc = clean_desc(row.get("desc", ""), title)
+                if img:
+                    art["img"] = img
+                if desc:
+                    art["desc"] = desc
+            arts.append(art)
         health["ok"] = True
         health["items"] = len(arts)
     except Exception as exc:  # one bad feed must never stop the build

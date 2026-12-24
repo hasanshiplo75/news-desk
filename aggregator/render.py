@@ -22,14 +22,14 @@ UI = {
         "yesterday": "গতকাল",
         "empty": "এখনো কোনো খবর নেই।",
         "reported_by": "যারা প্রকাশ করেছে",
-        "disclaimer": "এই সাইটে শুধু শিরোনাম ও মূল প্রতিবেদনের লিংক দেখানো হয়। প্রতিবেদনের স্বত্ব সংশ্লিষ্ট সংবাদমাধ্যমের।",
+        "disclaimer": "এই সাইটে শিরোনাম, মূল প্রতিবেদনের লিংক এবং প্রধান খবরের জন্য প্রকাশকের ছবি ও সংক্ষিপ্ত অংশ দেখানো হয়। প্রতিবেদনের স্বত্ব সংশ্লিষ্ট সংবাদমাধ্যমের।",
         "months": ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"],
         "archive_title": "দিনের শীর্ষ খবরের আর্কাইভ",
         "archive_intro": "প্রতিদিনের সবচেয়ে বেশি সংবাদমাধ্যমে প্রকাশিত খবর।",
         "stories": "টি খবর",
         "about_title": "এই সাইট সম্পর্কে",
         "about_p1": "এই সাইট বিভিন্ন সংবাদমাধ্যমের প্রকাশিত শিরোনাম এক জায়গায় সাজিয়ে দেখায়। একই ঘটনার খবর একসঙ্গে গুচ্ছ করা হয়। যে ঘটনা যত বেশি সংবাদমাধ্যমে এসেছে, সেটি তত ওপরে থাকে।",
-        "about_p2": "আমরা প্রতিবেদনের মূল লেখা বা ছবি কপি করি না। প্রতিটি শিরোনামে ক্লিক করলে সংশ্লিষ্ট সংবাদমাধ্যমের নিজস্ব পাতায় যাবেন।",
+        "about_p2": "আমরা প্রতিবেদনের পুরো লেখা কপি করি না। প্রধান খবরে প্রকাশকের নিজস্ব সাইট থেকে একটি ছবি ও সংক্ষিপ্ত অংশ দেখানো হয়, ক্রেডিটসহ। ছবি আমাদের সার্ভারে রাখা হয় না। প্রতিটি শিরোনামে ক্লিক করলে সংশ্লিষ্ট সংবাদমাধ্যমের নিজস্ব পাতায় যাবেন।",
         "about_p3": "গুচ্ছ করার কাজ স্বয়ংক্রিয়। ভুল হতে পারে। কোনো খবর যাচাই করতে চাইলে মূল প্রতিবেদন পড়ুন।",
         "sources": "যেসব সূত্র থেকে শিরোনাম নেওয়া হয়",
         "home": "প্রথম পাতা",
@@ -37,7 +37,7 @@ UI = {
         "back": "প্রথম পাতায় ফিরুন",
         "trending": "এখন সবচেয়ে আলোচিত",
         "trending_nav": "আলোচিত",
-        "lb_note": "যে খবর যত বেশি সংবাদমাধ্যমে এসেছে, সে তত ওপরে।",
+        "lb_note": "ডানের সংখ্যা দেখায় কতটি সংবাদমাধ্যম খবরটি প্রকাশ করেছে।",
         "lb_hour": "গত {n} ঘণ্টা",
         "lb_minutes": "গত {n} মিনিট",
         "lb_day": "আজ",
@@ -46,6 +46,11 @@ UI = {
         "lb_more": "আরও",
         "lb_active": "আজ সবচেয়ে বেশি শিরোনাম প্রকাশ করেছে",
         "lb_unit": "টি",
+        "lead_hour": "এই ঘণ্টার প্রধান খবর",
+        "lead_day": "আজকের প্রধান খবর",
+        "lead_count": "{n}টি সংবাদমাধ্যমে প্রকাশিত",
+        "photo": "ছবি",
+        "more": "আরও দেখুন",
     },
     "en": {
         "top": "Top stories",
@@ -62,14 +67,14 @@ UI = {
         "yesterday": "Yesterday",
         "empty": "No stories yet.",
         "reported_by": "Reported by",
-        "disclaimer": "This site shows headlines and links only. Each report belongs to its publisher.",
+        "disclaimer": "This site shows headlines and links, plus the publisher's photo and a short summary for the lead story. Each report belongs to its publisher.",
         "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         "archive_title": "Daily top stories archive",
         "archive_intro": "Each day's stories covered by the most outlets.",
         "stories": "stories",
         "about_title": "About this site",
         "about_p1": "This site lists headlines from many news outlets in one place. Reports about the same event are grouped together. The more outlets cover an event, the higher it sits.",
-        "about_p2": "We do not copy report text or photos. Each headline links to the publisher's own page.",
+        "about_p2": "We do not copy full reports. The lead story shows one photo and a short summary from the publisher's own site, with credit. The photo is not stored on our server. Each headline links to the publisher's own page.",
         "about_p3": "Grouping is automatic and can be wrong. To check a story, read the original report.",
         "sources": "Sources we read headlines from",
         "home": "Home",
@@ -77,7 +82,7 @@ UI = {
         "back": "Back to the home page",
         "trending": "Trending now",
         "trending_nav": "Trending",
-        "lb_note": "The more outlets report a story, the higher it ranks.",
+        "lb_note": "The number on the right is how many outlets reported the story.",
         "lb_hour": "Last {n} h",
         "lb_minutes": "Last {n} min",
         "lb_day": "Today",
@@ -86,6 +91,11 @@ UI = {
         "lb_more": "more",
         "lb_active": "Most headlines published today",
         "lb_unit": "",
+        "lead_hour": "Lead story this hour",
+        "lead_day": "Lead story today",
+        "lead_count": "Reported by {n} outlets",
+        "photo": "Photo",
+        "more": "Show more",
     },
 }
 
@@ -187,28 +197,23 @@ def page(ctx: Ctx, title: str, body: str, root: str = "", desc: str = "", canoni
 """
 
 
-def card(ctx: Ctx, cl: dict, show_when: bool = True) -> str:
-    t = ctx.t
-    first_by_outlet = {}
-    for a in cl["articles"]:
-        first_by_outlet.setdefault(a["outlet"], a)
-    chips = "".join(
-        f'<li><a href="{esc(href(a["url"]))}" target="_blank" rel="noopener noreferrer">{esc(ctx.outlet_name(o))}</a></li>'
-        for o, a in first_by_outlet.items()
-    )
-    badge = ""
-    if cl["n_outlets"] > 1:
-        badge = f'<span class="badge">{esc(ctx.n(cl["n_outlets"]))}{"" if ctx.ui == "bn" else " "}{esc(t["outlets"])}</span>'
+def count_html(ctx: Ctx, n: int, cls: str = "c-count") -> str:
+    """Just the number of outlets, big, with a hidden full label for screen readers."""
+    label = f"{ctx.n(n)}{'' if ctx.ui == 'bn' else ' '}{ctx.t['outlets']}"
+    return f'<span class="{cls}" title="{esc(label)}"><span aria-hidden="true">{esc(ctx.n(n))}</span><span class="sr">{esc(label)}</span></span>'
+
+
+def card(ctx: Ctx, cl: dict, show_when: bool = True, extra: bool = False) -> str:
     when = f'<time datetime="{esc(cl["latest"])}">{esc(ctx.when(cl["latest"]))}</time>' if show_when else ""
-    hay = " ".join(
-        [cl["title"]] + [ctx.outlet_name(o) for o in cl["outlets"]]
-    ).lower()
+    # Outlet names stay in the search text only, not on screen.
+    hay = " ".join([cl["title"]] + [ctx.outlet_name(o) for o in cl["outlets"]]).lower()
     return (
-        f'<article class="card" data-lang="{esc(cl["lang"])}" data-hay="{esc(hay)}">'
-        f'<div class="meta">{badge}{when}</div>'
+        f'<article class="card{" extra" if extra else ""}" data-lang="{esc(cl["lang"])}" data-hay="{esc(hay)}">'
+        '<div class="c-main">'
         f'<h3 lang="{esc(cl["lang"])}"><a href="{esc(href(cl["rep_url"]))}" target="_blank" rel="noopener noreferrer">{esc(cl["title"])}</a></h3>'
-        f'<ul class="srcs" aria-label="{esc(t["reported_by"])}">{chips}</ul>'
-        f"</article>"
+        f"{when}</div>"
+        f'{count_html(ctx, cl["n_outlets"])}'
+        "</article>"
     )
 
 
@@ -222,27 +227,19 @@ def _lb_rows(ctx: Ctx, rows: list) -> str:
     t = ctx.t
     if not rows:
         return f'<p class="empty">{esc(t["lb_empty"])}</p>'
-    top_n = max(r["n"] for r in rows)
     out = []
     for r in rows:
         names = [ctx.outlet_name(o) for o in r["outlets"]]
-        shown = ", ".join(names[:4])
-        if len(names) > 4:
-            shown += f" +{ctx.n(len(names) - 4)}"
         new = f'<span class="lb-new">{esc(t["lb_new"])}</span>' if r["is_new"] else ""
-        width = max(8, round(100 * r["n"] / top_n))
         hay = " ".join([r["title"]] + names).lower()
         out.append(
             f'<li class="lb-row" data-lang="{esc(r["lang"])}" data-hay="{esc(hay)}">'
             '<span class="lb-rank" aria-hidden="true"></span>'
             '<div class="lb-main">'
             f'<a class="lb-title" lang="{esc(r["lang"])}" href="{esc(href(r["url"]))}" target="_blank" rel="noopener noreferrer">{esc(r["title"])}</a>'
-            f'<div class="lb-sub">{new}<span>{esc(shown)}</span>'
-            f'<time datetime="{esc(r["latest"])}">{esc(ctx.when(r["latest"]))}</time></div>'
-            f'<div class="lb-bar" aria-hidden="true"><span style="width:{width}%"></span></div>'
+            f'<div class="lb-sub">{new}<time datetime="{esc(r["latest"])}">{esc(ctx.when(r["latest"]))}</time></div>'
             "</div>"
-            f'<span class="lb-count" title="{esc(ctx.n(r["n"]))}{esc(t["outlets"])}">{esc(ctx.n(r["n"]))}'
-            f'<small>{esc(t["outlets"] if ctx.ui == "en" else "")}</small></span>'
+            f'{count_html(ctx, r["n"], "c-count lb-count")}'
             "</li>"
         )
     return f'<ol class="lb-list">{"".join(out)}</ol>'
@@ -273,12 +270,57 @@ def leaderboard(ctx: Ctx, lb: dict) -> str:
         f'<p class="muted lb-note">{esc(t["lb_note"])}</p>'
         '<div class="lb-cols">'
         '<div class="lb-boards">'
-        f'<div class="lb-panel" data-lb="hour"><h3 class="lb-sr">{esc(hour_label)}</h3>{_lb_rows(ctx, lb["hour"])}</div>'
-        f'<div class="lb-panel" data-lb="day"><h3 class="lb-sr">{esc(t["lb_day"])}</h3>{_lb_rows(ctx, lb["day"])}</div>'
+        f'<div class="lb-panel" data-lb="hour"><h3 class="sr">{esc(hour_label)}</h3>{_lb_rows(ctx, lb["hour"])}</div>'
+        f'<div class="lb-panel" data-lb="day"><h3 class="sr">{esc(t["lb_day"])}</h3>{_lb_rows(ctx, lb["day"])}</div>'
         "</div>"
         f"{active_html}"
         "</div></section>"
     )
+
+
+def lead_banner(ctx: Ctx, ld: dict) -> str:
+    """One big story: photo, headline, short summary, and how many outlets reported it."""
+    if not ld:
+        return ""
+    t = ctx.t
+    tag = t["lead_hour"] if ld["period"] == "hour" else t["lead_day"]
+    photo = ""
+    if ld.get("img"):
+        src = href(ld["img"])
+        if src.startswith("http://"):
+            src = "https://" + src[len("http://"):]
+        photo = (
+            f'<figure class="lead-photo"><img src="{esc(src)}" alt="" referrerpolicy="no-referrer" decoding="async" '
+            "onerror=\"this.closest('.lead').classList.add('noimg')\">"
+            f'<figcaption>{esc(t["photo"])}: {esc(ctx.outlet_name(ld["credit"]))}</figcaption></figure>'
+        )
+    desc = f'<p class="lead-desc" lang="{esc(ld["lang"])}">{esc(ld["desc"])}</p>' if ld.get("desc") else ""
+    count = t["lead_count"].format(n=ctx.n(ld["n"]))
+    return (
+        f'<section id="lead" class="lead{"" if photo else " noimg"}" aria-label="{esc(tag)}">'
+        f'<a class="lead-link" href="{esc(href(ld["url"]))}" target="_blank" rel="noopener noreferrer">'
+        f"{photo}"
+        '<div class="lead-body">'
+        f'<span class="lead-tag">{esc(tag)}</span>'
+        f'<h2 class="lead-title" lang="{esc(ld["lang"])}">{esc(ld["title"])}</h2>'
+        f"{desc}"
+        f'<p class="lead-count">{esc(count)} · {esc(ctx.when(ld["latest"]))}</p>'
+        "</div></a></section>"
+    )
+
+
+def _list_section(ctx: Ctx, sec_id: str, title: str, clusters: list, initial: int) -> str:
+    """A list of rows. Only the first `initial` show at first; the rest open with the button."""
+    t = ctx.t
+    if not clusters:
+        return f'<section id="{sec_id}" class="list"><h2>{esc(title)}</h2><p class="empty">{esc(t["empty"])}</p></section>'
+    rows = "".join(card(ctx, c, extra=i >= initial) for i, c in enumerate(clusters))
+    rest = len(clusters) - initial
+    more = (
+        f'<button type="button" class="more" data-more="{sec_id}">{esc(t["more"])} ({esc(ctx.n(rest))})</button>'
+        if rest > 0 else ""
+    )
+    return f'<section id="{sec_id}" class="list"><h2>{esc(title)}</h2><div class="grid">{rows}</div>{more}</section>'
 
 
 def home(ctx: Ctx, top: list, latest: list, lb: dict = None) -> str:
@@ -292,14 +334,14 @@ def home(ctx: Ctx, top: list, latest: list, lb: dict = None) -> str:
         f'<button type="button" data-f="en" aria-pressed="false">{esc(t["en"])}</button>'
         "</div></div>"
     )
-    top_html = "".join(card(ctx, c) for c in top) or f'<p class="empty">{esc(t["empty"])}</p>'
-    latest_html = "".join(card(ctx, c) for c in latest) or f'<p class="empty">{esc(t["empty"])}</p>'
+    initial = int(ctx.cfg.get("initial_rows", 8))
     body = (
-        f'<section class="hero"><h1>{esc(ctx.cfg["site_name"])}</h1><p>{esc(ctx.cfg["tagline"])}</p></section>'
+        f'<h1 class="sr">{esc(ctx.cfg["site_name"])}</h1>'
+        f"{lead_banner(ctx, (lb or {}).get('lead'))}"
         f"{filters}"
         f"{leaderboard(ctx, lb) if lb else ''}"
-        f'<section id="top"><h2>{esc(t["top"])}</h2><div class="grid">{top_html}</div></section>'
-        f'<section id="latest"><h2>{esc(t["latest"])}</h2><div class="grid">{latest_html}</div></section>'
+        f"{_list_section(ctx, 'top', t['top'], top, initial)}"
+        f"{_list_section(ctx, 'latest', t['latest'], latest, initial)}"
     )
     return page(ctx, "", body, root="", canonical_path="")
 
