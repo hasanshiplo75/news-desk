@@ -2,7 +2,7 @@ name: build-and-deploy
 
 on:
   schedule:
-    - cron: "23 * * * *"   # every hour at minute 23, UTC
+    - cron: "23,53 * * * *"   # every hour at minute 23, UTC
   workflow_dispatch:        # the "Run workflow" button
   push:
     branches: [main]
