@@ -240,7 +240,8 @@ class BuildTests(unittest.TestCase):
     def test_html_is_escaped(self):
         page = (self.out / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("<script>alert", page)
-        self.assertEqual(page.count("<script"), 1)  # only our own app.js tag
+        self.assertEqual(page.count("<script"), 2)  # our own two tags: the "js" flag and app.js
+        self.assertEqual(page.count('<script src="app.js" defer>'), 1)
 
     def test_second_run_adds_no_duplicates(self):
         before = json.loads((self.data / "state.json").read_text(encoding="utf-8"))["items"]
@@ -409,13 +410,53 @@ class LayoutTests(unittest.TestCase):
         self.assertNotIn('class="srcs"', page)
         self.assertIn('class="c-count', page)
         for name in ("প্রথম আলো", "জাগো নিউজ", "ঢাকা পোস্ট"):
-            self.assertNotIn(f">{name}<", page.split('class="lb-active"')[0])  # only the busiest-outlets box names outlets
+            self.assertNotIn(f">{name}<", page)  # the home page lists no outlet names at all
         self.assertNotIn("lb-bar", page)
+        self.assertNotIn("lb-active", page)  # the busiest-outlets box is gone
 
-    def test_lists_are_short_at_first(self):
+    def test_lists_are_short_at_first_and_can_close_again(self):
         page = self.page()
         self.assertIn('class="more"', page)
         self.assertIn('class="card extra"', page)
+        self.assertIn('data-less="কম দেখুন"', page)
+        self.assertIn('data-more="আরও দেখুন"', page)
+
+    def test_search_box_is_gone(self):
+        page = self.page()
+        self.assertNotIn('id="q"', page)
+        self.assertNotIn("শিরোনাম খুঁজুন", page)
+        self.assertNotIn("data-hay", page)
+
+    def test_language_chips_sit_in_the_top_bar(self):
+        page = self.page()
+        bar = page.split("</header>")[0]
+        self.assertIn('data-f="bn"', bar)
+        self.assertIn('data-f="en"', bar)
+        self.assertIn(">BN<", bar)
+        self.assertIn(">EN<", bar)
+        self.assertNotIn('class="filters"', page)
+        story = next((self.out / "story").glob("*.html")).read_text(encoding="utf-8")
+        self.assertNotIn("langsw", story)  # a story page has nothing to filter
+        archive = (self.out / "archive" / "2026-12-24.html").read_text(encoding="utf-8")
+        self.assertIn("langsw", archive)
+
+    def test_latest_has_one_tab_per_section(self):
+        page = self.page()
+        self.assertIn('id="latest"', page)
+        self.assertIn('data-tab="all"', page)
+        self.assertIn('data-tab="economy"', page)  # the fixtures hold LPG and price stories
+        self.assertNotIn('data-tab="entertainment"', page)  # empty sections get no tab
+        first = page.split('id="latest"')[1]
+        self.assertEqual(first.count("cat-panel"), first.count("data-panel="))
+        self.assertEqual(first.count(" hidden>"), first.count("cat-panel") - 1)  # only the first panel is open
+
+    def test_poll_replaces_the_outlet_ranking(self):
+        page = self.page()
+        self.assertIn('id="poll"', page)
+        self.assertIn("আজকের জরিপ", page)
+        self.assertIn("অনানুষ্ঠানিক পাঠক জরিপ", page)
+        self.assertIn('data-backend=""', page)  # no database set, so no totals are promised
+        self.assertGreaterEqual(page.count('class="poll-opt"'), 3)
 
     def test_site_is_named_beyond_bangla(self):
         page = self.page()
@@ -589,6 +630,234 @@ class StorySummaryTests(unittest.TestCase):
 
         got = lead.find_summary(self.cluster(), {"direct-a", "direct-b"}, {}, self.NOW, "ua", boom, {"left": 5})
         self.assertEqual(got, {"desc": "", "credit": ""})
+
+
+class CategoryTests(unittest.TestCase):
+    """Sorting stories into sections, and counting names. Word lists live in lexicon.json."""
+
+    @classmethod
+    def setUpClass(cls):
+        from aggregator.topics import Lexicon
+        cls.lex = Lexicon.load(ROOT / "lexicon.json")
+
+    def cat(self, title):
+        return self.lex.headline_category(title)
+
+    def test_each_section_gets_its_own_headlines(self):
+        self.assertEqual(self.cat("ক্রিকেট বিশ্বকাপে বাংলাদেশের জয়"), "sports")
+        self.assertEqual(self.cat("দেশের বাজারে বাড়ল স্বর্ণের দাম"), "economy")
+        self.assertEqual(self.cat("গাজায় যুদ্ধ না থামলে ফিলিস্তিনকে স্বীকৃতি দেবে যুক্তরাজ্য"), "international")
+        self.assertEqual(self.cat("ইউপি নির্বাচনের দ্বিতীয় ধাপের তফসিল ঘোষণা"), "politics")
+        self.assertEqual(self.cat("শাহরুখের সিনেমায় পুরোনো গান"), "entertainment")
+        self.assertEqual(self.cat("Gold price rises in local market"), "economy")
+
+    def test_plain_news_stays_national(self):
+        self.assertEqual(self.cat("চুরির অপবাদে যুবককে গাছে ঝুলিয়ে নির্যাতন"), "national")
+        self.assertEqual(self.cat("নতুন বই পেয়ে উচ্ছ্বসিত শিক্ষার্থীরা"), "national")
+
+    def test_one_weak_word_is_not_enough(self):
+        self.assertEqual(self.cat("মামলার রায় আজ"), "national")
+
+    def test_stories_about_bangladesh_are_not_world_news(self):
+        self.assertEqual(self.cat("ভারতের সঙ্গে বাংলাদেশের নতুন চুক্তি"), "national")
+        self.assertEqual(self.cat("চীনের সঙ্গে বাংলাদেশ ব্যাংকের নতুন চুক্তি"), "economy")
+
+    def test_word_endings_do_not_matter(self):
+        self.assertEqual(self.cat("ডলারের দাম আবার বেড়েছে"), self.cat("ডলার দাম বেড়েছে"))
+
+    def test_cluster_takes_the_section_most_headlines_point_to(self):
+        arts = [
+            {"title": "ক্রিকেটে টাইগারদের জয়", "outlet": "a", "pub": "2026-12-24T08:00:00+00:00"},
+            {"title": "সেঞ্চুরি করলেন লিটন", "outlet": "b", "pub": "2026-12-24T08:10:00+00:00"},
+            {"title": "ম্যাচ শেষে কথা বললেন কোচ", "outlet": "c", "pub": "2026-12-24T08:20:00+00:00"},
+        ]
+        self.assertEqual(self.lex.classify({"articles": arts}), "sports")
+
+    def _cl(self, cid, titles, n=2):
+        arts = [{"title": t, "outlet": f"o{i}", "url": f"https://e/{cid}/{i}", "pub": "2026-12-24T08:00:00+00:00"} for i, t in enumerate(titles)]
+        return {"id": cid, "lang": "bn", "title": titles[0], "articles": arts, "outlets": [a["outlet"] for a in arts],
+                "n_outlets": len(arts), "first": arts[0]["pub"], "latest": arts[0]["pub"], "rep_url": arts[0]["url"], "rep_outlet": "o0"}
+
+    def test_names_are_counted_in_headlines_from_the_last_day_only(self):
+        from datetime import datetime
+        a = self._cl("a", ["শেখ হাসিনাকে নিয়ে নতুন দাবি", "হাসিনার প্রত্যর্পণ চেয়ে চিঠি", "Hasina extradition letter sent"])
+        b = self._cl("b", ["তারেক রহমানের বক্তব্য", "তারেক রহমান দেশে ফিরছেন"])
+        old = self._cl("c", ["খালেদা জিয়ার শারীরিক অবস্থা", "খালেদা জিয়া হাসপাতালে"])
+        for x in old["articles"]:
+            x["pub"] = "2026-12-22T08:00:00+00:00"
+        since = datetime.fromisoformat("2026-12-23T09:00:00+00:00")
+        board = self.lex.leaderboard([a, b, old], since)
+        names = [(r["id"], r["n"]) for r in board["person"]]
+        self.assertEqual(names, [("sheikh-hasina", 3), ("tarique-rahman", 2)])  # the two-day-old story is out
+        self.assertEqual(board["person"][0]["cluster_ids"], ["a"])
+
+    def test_a_single_headline_does_not_make_the_board(self):
+        from datetime import datetime
+        a = self._cl("a", ["ইলন মাস্ক নতুন ঘোষণা দিলেন"])
+        since = datetime.fromisoformat("2026-12-23T09:00:00+00:00")
+        self.assertEqual(self.lex.leaderboard([a], since)["person"], [])
+
+    def test_lexicon_is_neutral_and_has_no_titles(self):
+        data = json.loads((ROOT / "lexicon.json").read_text(encoding="utf-8"))
+        for row in data["people"]:
+            self.assertEqual(set(row["name"]), {"bn", "en"})
+            for bad in ("প্রধানমন্ত্রী", "উপদেষ্টা", "মন্ত্রী", "Prime Minister", "Minister", "Chief"):
+                self.assertNotIn(bad, row["name"]["bn"] + row["name"]["en"])
+        ids = [r["id"] for r in data["people"] + data["topics"]]
+        self.assertEqual(len(ids), len(set(ids)))  # ids become file names, so they must not repeat
+
+
+class PeopleBoardPageTests(unittest.TestCase):
+    NOW = __import__("datetime").datetime.fromisoformat("2026-12-24T09:00:00+00:00")
+
+    def ctx(self):
+        from aggregator import render
+        cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+        return render.Ctx(cfg, [{"id": "o0", "name": "O"}], self.NOW)
+
+    def board(self):
+        row = {"id": "sheikh-hasina", "name": {"bn": "শেখ হাসিনা", "en": "Sheikh Hasina"}, "n": 7, "stories": 3, "cluster_ids": ["a"]}
+        top = {"id": "elections", "name": {"bn": "নির্বাচন", "en": "Elections"}, "n": 5, "stories": 2, "cluster_ids": ["a"]}
+        return {"person": [row], "topic": [top]}
+
+    def test_board_shows_counts_links_and_a_neutral_note(self):
+        from aggregator import render
+        html_ = render.people_board(self.ctx(), self.board())
+        self.assertIn('href="topic/sheikh-hasina.html"', html_)
+        self.assertIn(">শেখ হাসিনা<", html_)
+        self.assertIn(">৭<", html_)  # the count, in Bangla digits
+        self.assertIn("সমর্থন বা বিরোধিতা বোঝায় না", html_)
+        self.assertIn('data-panel="topic" hidden', html_)  # people open first, topics on the second tab
+
+    def test_empty_board_draws_nothing(self):
+        from aggregator import render
+        self.assertEqual(render.people_board(self.ctx(), {"person": [], "topic": []}), "")
+
+    def test_topic_page_lists_its_stories_with_links_back_to_story_pages(self):
+        from aggregator import render
+        arts = [{"outlet": "o0", "lang": "bn", "title": "হাসিনা <i>খবর</i>", "url": "https://e/1", "pub": "2026-12-24T08:00:00+00:00"}]
+        cl = {"id": "a1234567890", "lang": "bn", "title": arts[0]["title"], "rep_url": "https://e/1", "rep_outlet": "o0",
+              "articles": arts, "outlets": ["o0"], "n_outlets": 1, "first": arts[0]["pub"], "latest": arts[0]["pub"]}
+        html_ = render.topic_page(self.ctx(), self.board()["person"][0], [cl])
+        self.assertIn('href="../story/a1234567890.html"', html_)
+        self.assertIn("হাসিনা &lt;i&gt;খবর&lt;/i&gt;", html_)  # escaped
+        self.assertIn('href="../style.css"', html_)
+
+
+class PollTests(unittest.TestCase):
+    NOW = __import__("datetime").datetime.fromisoformat("2026-12-24T09:00:00+00:00")
+    CFG = {"min_outlets_for_top": 2}
+
+    def polls(self):
+        return json.loads((ROOT / "polls.json").read_text(encoding="utf-8"))
+
+    def cl(self, cid, cat, n, latest="2026-12-24T08:00:00+00:00"):
+        return {"id": cid, "cat": cat, "title": f"খবর {cid}", "lang": "bn", "n_outlets": n, "latest": latest}
+
+    def test_category_rotates_one_day_to_the_next(self):
+        from datetime import date, timedelta
+        from aggregator import polls
+        cats = []
+        for i in range(6):
+            p = polls.pick(self.CFG, self.polls(), [], date(2026, 12, 20) + timedelta(days=i), "bn", self.NOW)
+            cats.append(p["category"])
+        self.assertEqual(cats[:3], cats[3:])
+        self.assertEqual(set(cats), {"politics", "economy", "international"})
+
+    def test_every_question_has_a_dont_know_style_way_out(self):
+        data = self.polls()
+        for cat, items in data["bank"].items():
+            for it in items:
+                for ui in ("bn", "en"):
+                    self.assertGreaterEqual(len(it[ui]["options"]), 3, it[ui]["question"])
+        self.assertEqual(len(data["importance"]["bn"]["options"]), len(data["importance"]["en"]["options"]))
+
+    def test_importance_question_names_the_biggest_story_of_the_day(self):
+        from datetime import date
+        from aggregator import polls
+        clusters = []
+        for cat in ("politics", "economy", "international"):
+            clusters += [self.cl(f"{cat}-small", cat, 2), self.cl(f"{cat}-big", cat, 5),
+                         self.cl(f"{cat}-old", cat, 9, "2026-12-20T08:00:00+00:00")]  # too old to count
+        clusters.append(self.cl("sport", "sports", 12))  # wrong section
+        kinds = set()
+        for i in range(12):
+            p = polls.pick(self.CFG, self.polls(), clusters, date(2026, 12, 1 + i), "bn", self.NOW)
+            kinds.add(p["kind"])
+            if p["kind"] == "importance":
+                self.assertEqual(p["story"]["id"], f"{p['category']}-big")
+                self.assertEqual(len(p["options"]), 4)
+                self.assertTrue(p["id"].endswith("-politics-story") or p["id"].endswith("-economy-story") or p["id"].endswith("-international-story"))
+        self.assertEqual(kinds, {"importance", "bank"})  # both kinds are used over a fortnight
+
+    def test_no_story_falls_back_to_a_written_question(self):
+        from datetime import date
+        from aggregator import polls
+        for i in range(12):
+            day = date(2026, 12, 1 + i)
+            p = polls.pick(self.CFG, self.polls(), [], day, "bn", self.NOW)
+            self.assertEqual(p["kind"], "bank")
+            self.assertTrue(p["question"].endswith("?"))
+
+    def test_your_own_question_for_a_date_wins(self):
+        from datetime import date
+        from aggregator import polls
+        data = self.polls()
+        data["overrides"] = {"2026-12-24": {"category": "economy", "bn": {"question": "নিজের প্রশ্ন?", "options": ["হ্যাঁ", "না", "বলা কঠিন"]}}}
+        p = polls.pick(self.CFG, data, [self.cl("b", "economy", 5)], date(2026, 12, 24), "bn", self.NOW)
+        self.assertEqual((p["kind"], p["question"], p["category"]), ("custom", "নিজের প্রশ্ন?", "economy"))
+
+    def test_the_days_poll_stays_the_same_all_day(self):
+        from datetime import date
+        from aggregator import polls
+        saved = {"date": "2026-12-24", "ui": "bn", "poll": {"id": "keep-me", "question": "q", "options": ["a", "b"], "category": "economy", "kind": "bank", "story": None}}
+        got = polls.choose_for_today(self.CFG, self.polls(), [], date(2026, 12, 24), "bn", self.NOW, saved)
+        self.assertEqual(got["id"], "keep-me")
+        tomorrow = polls.choose_for_today(self.CFG, self.polls(), [], date(2026, 12, 25), "bn", self.NOW, saved)
+        self.assertNotEqual(tomorrow["id"], "keep-me")
+
+    def test_build_saves_the_poll_and_it_survives_a_second_run(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            out, data = tmp / "site", tmp / "data"
+            args = ["--fixtures", str(FIX), "--feeds", str(ROOT / "tests/feeds.test.json"), "--out", str(out), "--data", str(data), "--now", NOW]
+            self.assertEqual(build.main(args), 0)
+            first = json.loads((data / "poll.json").read_text(encoding="utf-8"))
+            self.assertEqual(first["date"], "2026-12-24")
+            self.assertEqual(build.main(args), 0)
+            self.assertEqual(json.loads((data / "poll.json").read_text(encoding="utf-8")), first)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_poll_box_escapes_text_and_names_no_totals_without_a_database(self):
+        from aggregator import render
+        cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+        ctx = render.Ctx(cfg, [], self.NOW)
+        poll = {"id": "p1", "category": "economy", "kind": "bank", "question": "প্রশ্ন <b>?", "options": ["এক", "দুই <i>"], "story": None}
+        html_ = render.poll_box(ctx, poll, "")
+        self.assertIn("প্রশ্ন &lt;b&gt;?", html_)
+        self.assertIn("দুই &lt;i&gt;", html_)
+        self.assertIn('data-backend=""', html_)
+        self.assertNotIn("%", html_)  # no result numbers are drawn on the server
+        with_db = render.poll_box(ctx, poll, "https://demo.firebaseio.com")
+        self.assertIn('data-backend="https://demo.firebaseio.com"', with_db)
+
+
+class BuildExtrasTests(unittest.TestCase):
+    def test_topic_pages_and_data_are_written(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            out, data = tmp / "site", tmp / "data"
+            args = ["--fixtures", str(FIX), "--feeds", str(ROOT / "tests/feeds.test.json"), "--out", str(out), "--data", str(data), "--now", NOW]
+            self.assertEqual(build.main(args), 0)
+            self.assertTrue((out / "topic").is_dir())
+            info = json.loads((out / "data.json").read_text(encoding="utf-8"))
+            self.assertIn("people", info)
+            self.assertIn("poll", info)
+            for row in info["people"]["person"] + info["people"]["topic"]:
+                self.assertTrue((out / "topic" / f"{row['id']}.html").exists())
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":
