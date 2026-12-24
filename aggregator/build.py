@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import lead, render, trending
+from . import lead, polls, render, topics, trending
 from .cluster import group
 from .feeds import fetch_all, load_json
 
@@ -130,6 +130,9 @@ def main(argv=None) -> int:
     for lang in sorted({a["lang"] for a in window}):
         clusters += group([a for a in window if a["lang"] == lang], cfg["similarity_threshold"], cfg["window_hours"])
 
+    lexicon = topics.Lexicon.load(ROOT / "lexicon.json")
+    lexicon.tag(clusters)
+
     top_cut = now - timedelta(hours=cfg["top_hours"])
     top = [
         c for c in clusters
@@ -137,6 +140,24 @@ def main(argv=None) -> int:
     ]
     top = sorted(top, key=lambda c: (c["n_outlets"], c["latest"]), reverse=True)[: cfg["top_count"]]
     latest = sorted(clusters, key=lambda c: c["latest"], reverse=True)[: cfg["latest_count"]]
+
+    board = lexicon.leaderboard(
+        clusters, top_cut, int(cfg.get("people_size", 8)), int(cfg.get("people_min_headlines", 2))
+    )
+    per_cat = int(cfg.get("category_count", 30))
+    cat_tabs = [("all", ctx.t["all"], latest)] + [
+        (cat, lexicon.category_name(cat, ctx.ui),
+         sorted((c for c in clusters if c["cat"] == cat), key=lambda c: c["latest"], reverse=True)[:per_cat])
+        for cat in topics.CATEGORY_TABS
+    ]
+
+    saved_poll = read_json(data_dir / "poll.json", {})
+    today = now.astimezone(ctx.tz).date()
+    poll = polls.choose_for_today(
+        cfg, polls.load(ROOT / "polls.json"), clusters, today, ctx.ui, now, saved_poll
+    )
+    if poll and saved_poll.get("poll") != poll:
+        write_json(data_dir / "poll.json", {"date": today.isoformat(), "ui": ctx.ui, "poll": poll})
 
     lb = trending.build(clusters, now, ctx.tz, cfg)
     direct_ids = {f["id"] for f in feeds if f.get("enabled", True) and not f.get("gnews")}
@@ -167,6 +188,18 @@ def main(argv=None) -> int:
     for day_clusters in archive.values():
         for c in day_clusters:
             pages.setdefault(c["id"], c)
+    for _, _, tab_clusters in cat_tabs:
+        for c in tab_clusters:
+            pages.setdefault(c["id"], c)
+    topic_pages = {}
+    for kind in ("person", "topic"):
+        for row in board[kind]:
+            members = [by_id[i] for i in row["cluster_ids"][: int(cfg.get("topic_page_stories", 30))] if i in by_id]
+            topic_pages[row["id"]] = (row, members)
+            for c in members:
+                pages.setdefault(c["id"], c)
+    if poll and poll.get("story") and poll["story"]["id"] in by_id:
+        pages.setdefault(poll["story"]["id"], by_id[poll["story"]["id"]])
 
     fetch = None if args.fixtures else lead.fetch_meta
     budget = {"left": int(cfg.get("story_fetch_per_run", 8))}
@@ -179,9 +212,21 @@ def main(argv=None) -> int:
         f"Story pages: {len(pages)}, with a publisher summary: {sum(1 for v in summaries.values() if v['desc'])}"
     )
     print(pages_line)
+    cat_line = "Sections (headlines, last 24 h): " + ", ".join(
+        f"{c} {n}" for c, n in lexicon.category_counts(clusters, top_cut)
+    )
+    people_line = "In the news: " + (
+        ", ".join(f"{r['name']['en']} {r['n']}" for r in board["person"][:5]) or "no people"
+    )
+    poll_line = f"Poll: {poll['id']} ({poll['kind']})" if poll else "Poll: none"
+    guess = ", ".join(f"{p} ({n})" for p, n in lexicon.unmatched_phrases(clusters, top_cut))
+    for line in (cat_line, people_line, poll_line):
+        print(line)
     if summary:
         with open(summary, "a", encoding="utf-8") as fh:
-            fh.write("\n**" + lead_line + "**\n\n**" + pages_line + "**\n")
+            fh.write("\n**" + lead_line + "**\n\n**" + pages_line + "**\n\n" + cat_line + "\n\n" + people_line + "\n\n" + poll_line + "\n")
+            if guess:
+                fh.write("\nWord pairs seen often that lexicon.json does not know yet: " + guess + "\n")
 
     meta = lead.prune_cache(meta, now)
     write_json(data_dir / "state.json", {"updated": now.isoformat(), "items": items, "meta": meta})
@@ -190,10 +235,11 @@ def main(argv=None) -> int:
         shutil.rmtree(out)
     (out / "archive").mkdir(parents=True)
     (out / "story").mkdir()
+    (out / "topic").mkdir()
     for f in (ROOT / "static").iterdir():
         shutil.copy(f, out / f.name)
 
-    (out / "index.html").write_text(render.home(ctx, top, latest, lb), encoding="utf-8")
+    (out / "index.html").write_text(render.home(ctx, top, latest, lb, board, cat_tabs, poll), encoding="utf-8")
     (out / "about.html").write_text(render.about(ctx), encoding="utf-8")
     (out / "404.html").write_text(render.not_found(ctx), encoding="utf-8")
     days = sorted(archive, reverse=True)
@@ -204,11 +250,13 @@ def main(argv=None) -> int:
     )
     for cid, c in pages.items():
         (out / "story" / f"{cid}.html").write_text(render.story(ctx, c, summaries.get(cid)), encoding="utf-8")
+    for ent_id, (row, members) in topic_pages.items():
+        (out / "topic" / f"{ent_id}.html").write_text(render.topic_page(ctx, row, members), encoding="utf-8")
     (out / "rss.xml").write_text(render.rss(ctx, top), encoding="utf-8")
     (out / "robots.txt").write_text(render.robots(ctx), encoding="utf-8")
     if ctx.site_url:
         (out / "sitemap.xml").write_text(render.sitemap(ctx, days, [i for i, c in pages.items() if c["n_outlets"] >= cfg["min_outlets_for_top"]]), encoding="utf-8")
-    write_json(out / "data.json", {"generated": now.isoformat(), "top": top, "latest": latest, "trending": lb})
+    write_json(out / "data.json", {"generated": now.isoformat(), "top": top, "latest": latest, "trending": lb, "people": board, "poll": poll})
 
     print(
         f"Built {len(clusters)} story groups ({len(top)} top, "

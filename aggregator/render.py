@@ -12,10 +12,10 @@ UI = {
         "latest": "সর্বশেষ",
         "archive": "আর্কাইভ",
         "about": "সম্পর্কে",
-        "search": "শিরোনাম খুঁজুন…",
         "all": "সব",
-        "bn": "বাংলা",
-        "en": "English",
+        "lang_label": "ভাষা",
+        "lang_bn_title": "শুধু বাংলা শিরোনাম দেখান",
+        "lang_en_title": "শুধু ইংরেজি শিরোনাম দেখান",
         "outlets": "টি সংবাদমাধ্যম",
         "updated": "সর্বশেষ হালনাগাদ",
         "today": "আজ",
@@ -31,6 +31,8 @@ UI = {
         "about_p1": "এই সাইট বিভিন্ন সংবাদমাধ্যমের প্রকাশিত শিরোনাম এক জায়গায় সাজিয়ে দেখায়। একই ঘটনার খবর একসঙ্গে গুচ্ছ করা হয়। যে ঘটনা যত বেশি সংবাদমাধ্যমে এসেছে, সেটি তত ওপরে থাকে।",
         "about_p2": "আমরা প্রতিবেদনের পুরো লেখা কপি করি না। প্রধান খবরে প্রকাশকের নিজস্ব সাইট থেকে একটি ছবি ও সংক্ষিপ্ত অংশ দেখানো হয়, ক্রেডিটসহ। ছবি আমাদের সার্ভারে রাখা হয় না। প্রতিটি শিরোনামে ক্লিক করলে এই সাইটে খবরের আলাদা পাতা খুলবে। সেখানে সংক্ষিপ্ত সারাংশ ও সব সংবাদমাধ্যমের লিংক থাকবে। লিংকে ক্লিক করলে সংবাদমাধ্যমের নিজস্ব পাতা নতুন ট্যাবে খুলবে।",
         "about_p3": "গুচ্ছ করার কাজ স্বয়ংক্রিয়। ভুল হতে পারে। কোনো খবর যাচাই করতে চাইলে মূল প্রতিবেদন পড়ুন।",
+        "about_p4": "বিভাগ (জাতীয়, রাজনীতি, অর্থনীতি, আন্তর্জাতিক, খেলাধুলা, বিনোদন) ঠিক হয় শিরোনামের শব্দ দেখে। এটি যন্ত্রের হিসাব, তাই কিছু খবর ভুল বিভাগে পড়তে পারে। \"আলোচনায়\" অংশে একটি নির্দিষ্ট নামের তালিকা থেকে গোনা হয়। কোনো দল বা ব্যক্তির পক্ষে বা বিপক্ষে কিছু বলা হয় না।",
+        "about_p5": "আজকের জরিপ অনানুষ্ঠানিক। যে কেউ উত্তর দিতে পারেন, তাই এটি জনমতের বৈজ্ঞানিক নমুনা নয়।",
         "sources": "যেসব সূত্র থেকে শিরোনাম নেওয়া হয়",
         "home": "প্রথম পাতা",
         "not_found": "পাতাটি পাওয়া যায়নি",
@@ -51,6 +53,30 @@ UI = {
         "lead_count": "{n}টি সংবাদমাধ্যমে প্রকাশিত",
         "photo": "ছবি",
         "more": "আরও দেখুন",
+        "less": "কম দেখুন",
+        "latest_title": "সর্বশেষ খবর",
+        "cats_label": "বিভাগ",
+        "people_title": "আলোচনায়",
+        "people_sub": "গত ২৪ ঘণ্টায় শিরোনামে সবচেয়ে বেশি এসেছে",
+        "people_person": "ব্যক্তি",
+        "people_topic": "বিষয়",
+        "people_note": "সংখ্যা মানে কতটি শিরোনামে নামটি এসেছে। এটি সমর্থন বা বিরোধিতা বোঝায় না।",
+        "people_empty": "এই সময়ে গণনার মতো যথেষ্ট শিরোনাম নেই।",
+        "headlines_n": "{n}টি শিরোনাম",
+        "stories_n": "{n}টি খবর",
+        "topic_intro": "গত ২৪ ঘণ্টায় {h}টি শিরোনামে এসেছে, মোট {s}টি খবরে।",
+        "poll_title": "আজকের জরিপ",
+        "poll_kind_politics": "রাজনীতি",
+        "poll_kind_economy": "অর্থনীতি",
+        "poll_kind_international": "আন্তর্জাতিক",
+        "poll_kind_custom": "জরিপ",
+        "poll_story_label": "খবর",
+        "poll_note": "অনানুষ্ঠানিক পাঠক জরিপ। এটি বৈজ্ঞানিক নমুনা নয়।",
+        "poll_thanks": "ধন্যবাদ। আপনার উত্তর:",
+        "poll_votes": "টি উত্তর",
+        "poll_no_total": "মোট ফল এখনো দেখানো হচ্ছে না।",
+        "poll_load_failed": "ফল আনা যায়নি। পরে আবার চেষ্টা করুন।",
+        "poll_see": "ফল দেখুন",
         "story_summary": "সংক্ষেপে",
         "story_summary_from": "সারাংশের সূত্র",
         "story_no_summary": "{n}টি সংবাদমাধ্যম এই খবর প্রকাশ করেছে। বিস্তারিত পড়তে নিচের যেকোনো লিংকে যান।",
@@ -67,10 +93,10 @@ UI = {
         "latest": "Latest",
         "archive": "Archive",
         "about": "About",
-        "search": "Search headlines…",
         "all": "All",
-        "bn": "বাংলা",
-        "en": "English",
+        "lang_label": "Language",
+        "lang_bn_title": "Show Bangla headlines only",
+        "lang_en_title": "Show English headlines only",
         "outlets": "outlets",
         "updated": "Last updated",
         "today": "Today",
@@ -86,6 +112,8 @@ UI = {
         "about_p1": "This site lists headlines from many news outlets in one place. Reports about the same event are grouped together. The more outlets cover an event, the higher it sits.",
         "about_p2": "We do not copy full reports. The lead story shows one photo and a short summary from the publisher's own site, with credit. The photo is not stored on our server. Each headline opens a page on this site with a short summary and a link to every outlet's report. Those links open the outlet's own page in a new tab.",
         "about_p3": "Grouping is automatic and can be wrong. To check a story, read the original report.",
+        "about_p4": "Sections (National, Politics, Economy, World, Sports, Entertainment) are chosen by the words in the headline. This is a machine count, so some stories land in the wrong section. The \"In the news\" board counts names from a fixed list. It says nothing for or against any party or person.",
+        "about_p5": "Today's poll is informal. Anyone can answer, so it is not a scientific sample of public opinion.",
         "sources": "Sources we read headlines from",
         "home": "Home",
         "not_found": "Page not found",
@@ -106,6 +134,30 @@ UI = {
         "lead_count": "Reported by {n} outlets",
         "photo": "Photo",
         "more": "Show more",
+        "less": "Show less",
+        "latest_title": "Latest stories",
+        "cats_label": "Sections",
+        "people_title": "In the news",
+        "people_sub": "Named in the most headlines in the last 24 hours",
+        "people_person": "People",
+        "people_topic": "Topics",
+        "people_note": "The number is how many headlines carry the name. It does not mean support or opposition.",
+        "people_empty": "Not enough headlines to count in this period.",
+        "headlines_n": "{n} headlines",
+        "stories_n": "{n} stories",
+        "topic_intro": "In {h} headlines over the last 24 hours, across {s} stories.",
+        "poll_title": "Today's poll",
+        "poll_kind_politics": "Politics",
+        "poll_kind_economy": "Economy",
+        "poll_kind_international": "World",
+        "poll_kind_custom": "Poll",
+        "poll_story_label": "Story",
+        "poll_note": "Unofficial reader poll. Not a scientific sample.",
+        "poll_thanks": "Thank you. Your answer:",
+        "poll_votes": " answers",
+        "poll_no_total": "Overall results are not shown yet.",
+        "poll_load_failed": "Could not load the results. Try again later.",
+        "poll_see": "See results",
         "story_summary": "In brief",
         "story_summary_from": "Summary from",
         "story_no_summary": "{n} outlets reported this story. Open any link below to read it.",
@@ -162,7 +214,18 @@ def esc(s) -> str:
     return html.escape(str(s), quote=True)
 
 
-def page(ctx: Ctx, title: str, body: str, root: str = "", desc: str = "", canonical_path: str = "") -> str:
+def lang_switch(ctx: Ctx) -> str:
+    """BN / EN chips in the top bar. They only filter headlines by language, and need JavaScript."""
+    t = ctx.t
+    return (
+        f'<div class="langsw" role="group" aria-label="{esc(t["lang_label"])}">'
+        f'<button type="button" class="ls-bn" data-f="bn" aria-pressed="false" title="{esc(t["lang_bn_title"])}">BN</button>'
+        f'<button type="button" class="ls-en" data-f="en" aria-pressed="false" title="{esc(t["lang_en_title"])}">EN</button>'
+        "</div>"
+    )
+
+
+def page(ctx: Ctx, title: str, body: str, root: str = "", desc: str = "", canonical_path: str = "", lang_toggle: bool = False) -> str:
     """Wrap a body in the shared layout. root is the relative path back to the site root."""
     c = ctx.cfg
     t = ctx.t
@@ -190,6 +253,7 @@ def page(ctx: Ctx, title: str, body: str, root: str = "", desc: str = "", canoni
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="{root}style.css">
+<script>document.documentElement.className="js";</script>
 </head>
 <body>
 <header class="top">
@@ -197,11 +261,13 @@ def page(ctx: Ctx, title: str, body: str, root: str = "", desc: str = "", canoni
     <a class="brand" href="{root or './'}">{esc(c['site_name'])}</a>
     <nav aria-label="main">
       <a href="{root}#trending">{esc(t['trending_nav'])}</a>
+      <a href="{root}#people">{esc(t['people_title'])}</a>
       <a href="{root}#top">{esc(t['top'])}</a>
       <a href="{root}#latest">{esc(t['latest'])}</a>
       <a href="{root}archive/">{esc(t['archive'])}</a>
       <a href="{root}about.html">{esc(t['about'])}</a>
     </nav>
+    {lang_switch(ctx) if lang_toggle else ""}
   </div>
 </header>
 <main class="wrap">
@@ -230,10 +296,8 @@ def count_html(ctx: Ctx, n: int, cls: str = "c-count") -> str:
 
 def card(ctx: Ctx, cl: dict, show_when: bool = True, extra: bool = False, root: str = "") -> str:
     when = f'<time datetime="{esc(cl["latest"])}">{esc(ctx.when(cl["latest"]))}</time>' if show_when else ""
-    # Outlet names stay in the search text only, not on screen.
-    hay = " ".join([cl["title"]] + [ctx.outlet_name(o) for o in cl["outlets"]]).lower()
     return (
-        f'<article class="card{" extra" if extra else ""}" data-lang="{esc(cl["lang"])}" data-hay="{esc(hay)}">'
+        f'<article class="card{" extra" if extra else ""}" data-lang="{esc(cl["lang"])}">'
         '<div class="c-main">'
         f'<h3 lang="{esc(cl["lang"])}"><a href="{root}{esc(story_path(cl["id"]))}">{esc(cl["title"])}</a></h3>'
         f"{when}</div>"
@@ -254,11 +318,9 @@ def _lb_rows(ctx: Ctx, rows: list) -> str:
         return f'<p class="empty">{esc(t["lb_empty"])}</p>'
     out = []
     for r in rows:
-        names = [ctx.outlet_name(o) for o in r["outlets"]]
         new = f'<span class="lb-new">{esc(t["lb_new"])}</span>' if r["is_new"] else ""
-        hay = " ".join([r["title"]] + names).lower()
         out.append(
-            f'<li class="lb-row" data-lang="{esc(r["lang"])}" data-hay="{esc(hay)}">'
+            f'<li class="lb-row" data-lang="{esc(r["lang"])}">'
             '<span class="lb-rank" aria-hidden="true"></span>'
             '<div class="lb-main">'
             f'<a class="lb-title" lang="{esc(r["lang"])}" href="{esc(story_path(r["id"]))}">{esc(r["title"])}</a>'
@@ -270,36 +332,112 @@ def _lb_rows(ctx: Ctx, rows: list) -> str:
     return f'<ol class="lb-list">{"".join(out)}</ol>'
 
 
-def leaderboard(ctx: Ctx, lb: dict) -> str:
-    """The 'trending now' box: hot stories this hour and today, plus the busiest outlets."""
+def poll_box(ctx: Ctx, poll: dict, firebase_url: str = "") -> str:
+    """Today's reader poll. The page shows the question; the browser handles the vote (static/app.js)."""
+    if not poll:
+        return ""
+    t = ctx.t
+    kind = t.get(f"poll_kind_{poll['category']}", t["poll_kind_custom"])
+    story = ""
+    st = poll.get("story")
+    if st:
+        link = f'<a href="{esc(story_path(st["id"]))}">{esc(st["title"])}</a>'
+        story = f'<p class="poll-story" lang="{esc(st["lang"])}"><span class="poll-story-tag">{esc(t["poll_story_label"])}</span> {link}</p>'
+    opts = "".join(
+        f'<li><button type="button" class="poll-opt" data-i="{i}"><span class="po-text">{esc(o)}</span>'
+        f'<span class="po-bar" aria-hidden="true"></span><span class="po-pct"></span></button></li>'
+        for i, o in enumerate(poll["options"])
+    )
+    attrs = (
+        f'data-poll="{esc(poll["id"])}" data-n="{len(poll["options"])}" data-backend="{esc(firebase_url)}" '
+        f'data-thanks="{esc(t["poll_thanks"])}" data-votes="{esc(t["poll_votes"])}" '
+        f'data-no-total="{esc(t["poll_no_total"])}" data-failed="{esc(t["poll_load_failed"])}" data-see="{esc(t["poll_see"])}" '
+        f'data-bn="{"1" if ctx.ui == "bn" else ""}"'
+    )
+    return (
+        f'<aside id="poll" class="poll" aria-labelledby="poll-q" {attrs}>'
+        f'<div class="poll-head"><h3>{esc(t["poll_title"])}</h3><span class="poll-kind">{esc(kind)}</span></div>'
+        f"{story}"
+        f'<p id="poll-q" class="poll-q">{esc(poll["question"])}</p>'
+        f'<ul class="poll-opts">{opts}</ul>'
+        '<p class="poll-status" role="status" aria-live="polite"></p>'
+        f'<p class="poll-note muted">{esc(t["poll_note"])}</p>'
+        "</aside>"
+    )
+
+
+def leaderboard(ctx: Ctx, lb: dict, poll: dict = None, firebase_url: str = "") -> str:
+    """The 'trending now' box: hot stories this hour and today, with today's poll beside it."""
     t = ctx.t
     hour_label = _window_label(ctx, lb["minutes"])
-    active = lb["active_day"]
-    active_html = ""
-    if active:
-        peak = active[0][1] or 1
-        items = "".join(
-            f'<li><span class="la-name">{esc(ctx.outlet_name(o))}</span>'
-            f'<span class="la-bar" aria-hidden="true"><span style="width:{max(6, round(100 * n / peak))}%"></span></span>'
-            f'<span class="la-n">{esc(ctx.n(n))}</span></li>'
-            for o, n in active
-        )
-        active_html = f'<div class="lb-active"><h3>{esc(t["lb_active"])}</h3><ul>{items}</ul></div>'
+    hour_first = bool(lb["hour"])  # nothing ranks in the last hour yet? open on today's board
+    side = poll_box(ctx, poll, firebase_url)
+    cols_cls = "lb-cols" if side else "lb-cols solo"
     return (
-        '<section id="trending" class="lb">'
+        '<section id="trending" class="lb" data-tabs>'
         f'<div class="lb-head"><h2>{esc(t["trending"])}</h2>'
-        '<div class="lb-tabs" role="group">'
-        f'<button type="button" data-lb="hour" aria-pressed="true">{esc(hour_label)}</button>'
-        f'<button type="button" data-lb="day" aria-pressed="false">{esc(t["lb_day"])}</button>'
+        '<div class="tabbar small" role="group">'
+        f'<button type="button" data-tab="hour" aria-pressed="{"true" if hour_first else "false"}">{esc(hour_label)}</button>'
+        f'<button type="button" data-tab="day" aria-pressed="{"false" if hour_first else "true"}">{esc(t["lb_day"])}</button>'
         "</div></div>"
         f'<p class="muted lb-note">{esc(t["lb_note"])}</p>'
-        '<div class="lb-cols">'
+        f'<div class="{cols_cls}">'
         '<div class="lb-boards">'
-        f'<div class="lb-panel" data-lb="hour"><h3 class="sr">{esc(hour_label)}</h3>{_lb_rows(ctx, lb["hour"])}</div>'
-        f'<div class="lb-panel" data-lb="day"><h3 class="sr">{esc(t["lb_day"])}</h3>{_lb_rows(ctx, lb["day"])}</div>'
+        f'<div class="lb-panel" data-panel="hour"{"" if hour_first else " hidden"}><h3 class="sr">{esc(hour_label)}</h3>{_lb_rows(ctx, lb["hour"])}</div>'
+        f'<div class="lb-panel" data-panel="day"{" hidden" if hour_first else ""}><h3 class="sr">{esc(t["lb_day"])}</h3>{_lb_rows(ctx, lb["day"])}</div>'
         "</div>"
-        f"{active_html}"
+        f"{side}"
         "</div></section>"
+    )
+
+
+def _people_rows(ctx: Ctx, rows: list, kind: str) -> str:
+    t = ctx.t
+    if not rows:
+        return f'<p class="empty">{esc(t["people_empty"])}</p>'
+    peak = rows[0]["n"] or 1
+    out = []
+    for r in rows:
+        name = r["name"].get(ctx.ui) or r["name"].get("bn")
+        sub = t["stories_n"].format(n=ctx.n(r["stories"]))
+        out.append(
+            '<li class="pp-row">'
+            '<span class="lb-rank" aria-hidden="true"></span>'
+            '<div class="pp-main">'
+            f'<a class="pp-name" href="{esc(topic_path(r["id"]))}">{esc(name)}</a>'
+            f'<span class="pp-sub">{esc(sub)}</span>'
+            f'<span class="pp-bar" aria-hidden="true"><span style="width:{max(6, round(100 * r["n"] / peak))}%"></span></span>'
+            "</div>"
+            f'<span class="pp-n" title="{esc(t["headlines_n"].format(n=ctx.n(r["n"])))}">{esc(ctx.n(r["n"]))}</span>'
+            "</li>"
+        )
+    return f'<ol class="pp-list">{"".join(out)}</ol>'
+
+
+def people_board(ctx: Ctx, board: dict) -> str:
+    """Who and what got the most headlines in the last 24 hours."""
+    if not board or not (board.get("person") or board.get("topic")):
+        return ""
+    t = ctx.t
+    first = "person" if board.get("person") else "topic"
+    second = "topic" if first == "person" else "person"
+    label = {"person": t["people_person"], "topic": t["people_topic"]}
+    panels = "".join(
+        f'<div class="pp-panel" data-panel="{k}"{"" if k == first else " hidden"}>'
+        f'<h3 class="sr">{esc(label[k])}</h3>{_people_rows(ctx, board.get(k, []), k)}</div>'
+        for k in (first, second)
+    )
+    return (
+        '<section id="people" class="people" data-tabs>'
+        f'<div class="lb-head"><h2>{esc(t["people_title"])}</h2>'
+        '<div class="tabbar small" role="group">'
+        + "".join(
+            f'<button type="button" data-tab="{k}" aria-pressed="{"true" if k == first else "false"}">{esc(label[k])}</button>'
+            for k in (first, second)
+        )
+        + "</div></div>"
+        f'<p class="muted lb-note">{esc(t["people_sub"])}. {esc(t["people_note"])}</p>'
+        f"{panels}</section>"
     )
 
 
@@ -334,41 +472,77 @@ def lead_banner(ctx: Ctx, ld: dict) -> str:
     )
 
 
-def _list_section(ctx: Ctx, sec_id: str, title: str, clusters: list, initial: int) -> str:
-    """A list of rows. Only the first `initial` show at first; the rest open with the button."""
+def cgroup(ctx: Ctx, clusters: list, initial: int, cls: str = "") -> str:
+    """A list of rows with a button. Rows past `initial` open with the button, and close again with it.
+    Without JavaScript every row simply shows."""
     t = ctx.t
     if not clusters:
-        return f'<section id="{sec_id}" class="list"><h2>{esc(title)}</h2><p class="empty">{esc(t["empty"])}</p></section>'
+        return f'<p class="empty">{esc(t["empty"])}</p>'
     rows = "".join(card(ctx, c, extra=i >= initial) for i, c in enumerate(clusters))
-    rest = len(clusters) - initial
-    more = (
-        f'<button type="button" class="more" data-more="{sec_id}">{esc(t["more"])} ({esc(ctx.n(rest))})</button>'
-        if rest > 0 else ""
+    btn = (
+        f'<button type="button" class="more" data-more="{esc(t["more"])}" data-less="{esc(t["less"])}" '
+        f'data-bn="{"1" if ctx.ui == "bn" else ""}">{esc(t["more"])}</button>'
+        if len(clusters) > initial else ""
     )
-    return f'<section id="{sec_id}" class="list"><h2>{esc(title)}</h2><div class="grid">{rows}</div>{more}</section>'
+    return f'<div class="cgroup {cls}" data-initial="{initial}"><div class="grid">{rows}</div>{btn}</div>'
 
 
-def home(ctx: Ctx, top: list, latest: list, lb: dict = None) -> str:
+def _list_section(ctx: Ctx, sec_id: str, title: str, clusters: list, initial: int) -> str:
+    return f'<section id="{sec_id}" class="list"><h2>{esc(title)}</h2>{cgroup(ctx, clusters, initial)}</section>'
+
+
+def category_section(ctx: Ctx, sec_id: str, title: str, tabs: list, initial: int) -> str:
+    """Latest stories with one tab per section. tabs: [(key, label, clusters)]. The first tab opens first."""
+    tabs = [x for x in tabs if x[2] or x[0] == "all"]
+    bar = "".join(
+        f'<button type="button" data-tab="{esc(k)}" aria-pressed="{"true" if i == 0 else "false"}">{esc(label)}</button>'
+        for i, (k, label, _) in enumerate(tabs)
+    )
+    panels = "".join(
+        f'<div class="cat-panel" data-panel="{esc(k)}"{"" if i == 0 else " hidden"}>{cgroup(ctx, cl, initial)}</div>'
+        for i, (k, label, cl) in enumerate(tabs)
+    )
+    return (
+        f'<section id="{sec_id}" class="list cats" data-tabs><h2>{esc(title)}</h2>'
+        f'<div class="tabbar scroll" role="group" aria-label="{esc(ctx.t["cats_label"])}">{bar}</div>{panels}</section>'
+    )
+
+
+def home(ctx: Ctx, top: list, latest: list, lb: dict = None, board: dict = None, cats: list = None, poll: dict = None) -> str:
+    """cats: [(key, label, clusters)] for the section tabs. board: people and topics. poll: today's poll."""
     t = ctx.t
-    filters = (
-        '<div class="filters">'
-        f'<input id="q" type="search" placeholder="{esc(t["search"])}" aria-label="{esc(t["search"])}">'
-        '<div class="langs" role="group">'
-        f'<button type="button" data-f="all" aria-pressed="true">{esc(t["all"])}</button>'
-        f'<button type="button" data-f="bn" aria-pressed="false">{esc(t["bn"])}</button>'
-        f'<button type="button" data-f="en" aria-pressed="false">{esc(t["en"])}</button>'
-        "</div></div>"
-    )
     initial = int(ctx.cfg.get("initial_rows", 8))
+    firebase_url = (ctx.cfg.get("poll_firebase_url") or "").rstrip("/")
+    tabs = cats if cats is not None else [("all", t["all"], latest)]
     body = (
         f'<h1 class="sr">{esc(ctx.cfg["site_name"])}</h1>'
         f"{lead_banner(ctx, (lb or {}).get('lead'))}"
-        f"{filters}"
-        f"{leaderboard(ctx, lb) if lb else ''}"
+        f"{leaderboard(ctx, lb, poll, firebase_url) if lb else ''}"
+        f"{people_board(ctx, board)}"
         f"{_list_section(ctx, 'top', t['top'], top, initial)}"
-        f"{_list_section(ctx, 'latest', t['latest'], latest, initial)}"
+        f"{category_section(ctx, 'latest', t['latest_title'], tabs, initial)}"
     )
-    return page(ctx, "", body, root="", canonical_path="")
+    return page(ctx, "", body, root="", canonical_path="", lang_toggle=True)
+
+
+def topic_path(ent_id: str) -> str:
+    return f"topic/{ent_id}.html"
+
+
+def topic_page(ctx: Ctx, row: dict, clusters: list) -> str:
+    """One name or subject: every story from the last 24 hours that carries it."""
+    t = ctx.t
+    name = row["name"].get(ctx.ui) or row["name"].get("bn")
+    cards = "".join(card(ctx, c, root="../") for c in clusters) or f'<p class="empty">{esc(t["empty"])}</p>'
+    intro = t["topic_intro"].format(h=ctx.n(row["n"]), s=ctx.n(row["stories"]))
+    body = (
+        f'<p class="crumb"><a href="../#people">{esc(t["people_title"])}</a></p>'
+        f'<h1>{esc(name)}</h1><p class="muted">{esc(intro)} {esc(t["people_note"])}</p>'
+        f'<div class="grid">{cards}</div>'
+    )
+    return page(
+        ctx, name, body, root="../", desc=f"{name}: {intro}", canonical_path=topic_path(row["id"]), lang_toggle=True,
+    )
 
 
 def archive_day(ctx: Ctx, ymd: str, clusters: list) -> str:
@@ -380,7 +554,7 @@ def archive_day(ctx: Ctx, ymd: str, clusters: list) -> str:
     )
     return page(
         ctx, f'{ctx.t["archive_title"]}: {label}', body, root="../",
-        desc=f'{label}: {ctx.t["archive_intro"]}', canonical_path=f"archive/{ymd}.html",
+        desc=f'{label}: {ctx.t["archive_intro"]}', canonical_path=f"archive/{ymd}.html", lang_toggle=True,
     )
 
 
@@ -453,7 +627,7 @@ def about(ctx: Ctx) -> str:
         if f.get("enabled", True) and f.get("home")
     )
     body = (
-        f'<h1>{esc(t["about_title"])}</h1><p>{esc(t["about_p1"])}</p><p>{esc(t["about_p2"])}</p><p>{esc(t["about_p3"])}</p>'
+        f'<h1>{esc(t["about_title"])}</h1><p>{esc(t["about_p1"])}</p><p>{esc(t["about_p2"])}</p><p>{esc(t["about_p3"])}</p><p>{esc(t["about_p4"])}</p><p>{esc(t["about_p5"])}</p>'
         f'<h2>{esc(t["sources"])}</h2><ul class="plain">{srcs}</ul>'
     )
     return page(ctx, t["about_title"], body, root="", desc=t["about_p1"], canonical_path="about.html")
