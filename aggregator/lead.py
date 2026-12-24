@@ -132,6 +132,46 @@ def find_media(cluster: dict, direct_ids: set, cache: dict, now: datetime, user_
     return {"img": img, "credit": credit if img else "", "desc": desc}
 
 
+def find_summary(cluster: dict, direct_ids: set, cache: dict, now: datetime, user_agent: str,
+                 fetch=None, budget: dict = None) -> dict:
+    """Short summary for one story page: {'desc','credit'} (empty strings if none).
+
+    It uses, in this order: a summary line from an RSS feed, a summary already read from a story page,
+    and, only if `fetch` is given and the shared `budget` has room, the share tag of one outlet's own page.
+    Google News links are never opened here."""
+    arts = sorted(cluster["articles"], key=lambda a: a["pub"], reverse=True)
+    found = [(a["desc"], a["outlet"]) for a in arts if a.get("desc")]
+    for a in arts:
+        got = cache.get(a["url"])
+        if got and got.get("desc"):
+            found.append((got["desc"], a["outlet"]))
+    if found:
+        desc, credit = max(found, key=lambda f: len(f[0]))
+        return {"desc": desc, "credit": credit}
+    if fetch is None or budget is None:
+        return {"desc": "", "credit": ""}
+    seen_outlets = set()
+    for a in arts:
+        if budget["left"] <= 0:
+            break
+        if a["outlet"] not in direct_ids or a["outlet"] in seen_outlets:
+            continue
+        seen_outlets.add(a["outlet"])
+        got = cache.get(a["url"])
+        if got is not None and datetime.fromisoformat(got["t"]) > now - timedelta(hours=NEGATIVE_HOURS):
+            continue  # asked recently and found nothing
+        budget["left"] -= 1
+        try:
+            got = dict(fetch(a["url"], user_agent))
+        except Exception:
+            continue  # network trouble: try again next run
+        got["t"] = now.isoformat()
+        cache[a["url"]] = got
+        if got.get("desc"):
+            return {"desc": got["desc"], "credit": a["outlet"]}
+    return {"desc": "", "credit": ""}
+
+
 def pick(lb: dict, clusters: list, direct_ids: set, cache: dict, now: datetime, user_agent: str, fetch=None) -> dict:
     """The lead story is the top of the last-hour board, or of today's board when the hour is quiet."""
     period, rows = ("hour", lb["hour"]) if lb["hour"] else ("day", lb["day"])

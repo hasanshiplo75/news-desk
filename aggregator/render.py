@@ -22,14 +22,14 @@ UI = {
         "yesterday": "গতকাল",
         "empty": "এখনো কোনো খবর নেই।",
         "reported_by": "যারা প্রকাশ করেছে",
-        "disclaimer": "এই সাইটে শিরোনাম, মূল প্রতিবেদনের লিংক এবং প্রধান খবরের জন্য প্রকাশকের ছবি ও সংক্ষিপ্ত অংশ দেখানো হয়। প্রতিবেদনের স্বত্ব সংশ্লিষ্ট সংবাদমাধ্যমের।",
+        "disclaimer": "এই সাইটে শিরোনাম, মূল প্রতিবেদনের লিংক এবং প্রকাশকের সংক্ষিপ্ত অংশ (প্রধান খবরে ছবিসহ) দেখানো হয়। প্রতিবেদনের স্বত্ব সংশ্লিষ্ট সংবাদমাধ্যমের।",
         "months": ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"],
         "archive_title": "দিনের শীর্ষ খবরের আর্কাইভ",
         "archive_intro": "প্রতিদিনের সবচেয়ে বেশি সংবাদমাধ্যমে প্রকাশিত খবর।",
         "stories": "টি খবর",
         "about_title": "এই সাইট সম্পর্কে",
         "about_p1": "এই সাইট বিভিন্ন সংবাদমাধ্যমের প্রকাশিত শিরোনাম এক জায়গায় সাজিয়ে দেখায়। একই ঘটনার খবর একসঙ্গে গুচ্ছ করা হয়। যে ঘটনা যত বেশি সংবাদমাধ্যমে এসেছে, সেটি তত ওপরে থাকে।",
-        "about_p2": "আমরা প্রতিবেদনের পুরো লেখা কপি করি না। প্রধান খবরে প্রকাশকের নিজস্ব সাইট থেকে একটি ছবি ও সংক্ষিপ্ত অংশ দেখানো হয়, ক্রেডিটসহ। ছবি আমাদের সার্ভারে রাখা হয় না। প্রতিটি শিরোনামে ক্লিক করলে সংশ্লিষ্ট সংবাদমাধ্যমের নিজস্ব পাতায় যাবেন।",
+        "about_p2": "আমরা প্রতিবেদনের পুরো লেখা কপি করি না। প্রধান খবরে প্রকাশকের নিজস্ব সাইট থেকে একটি ছবি ও সংক্ষিপ্ত অংশ দেখানো হয়, ক্রেডিটসহ। ছবি আমাদের সার্ভারে রাখা হয় না। প্রতিটি শিরোনামে ক্লিক করলে এই সাইটে খবরের আলাদা পাতা খুলবে। সেখানে সংক্ষিপ্ত সারাংশ ও সব সংবাদমাধ্যমের লিংক থাকবে। লিংকে ক্লিক করলে সংবাদমাধ্যমের নিজস্ব পাতা নতুন ট্যাবে খুলবে।",
         "about_p3": "গুচ্ছ করার কাজ স্বয়ংক্রিয়। ভুল হতে পারে। কোনো খবর যাচাই করতে চাইলে মূল প্রতিবেদন পড়ুন।",
         "sources": "যেসব সূত্র থেকে শিরোনাম নেওয়া হয়",
         "home": "প্রথম পাতা",
@@ -51,6 +51,16 @@ UI = {
         "lead_count": "{n}টি সংবাদমাধ্যমে প্রকাশিত",
         "photo": "ছবি",
         "more": "আরও দেখুন",
+        "story_summary": "সংক্ষেপে",
+        "story_summary_from": "সারাংশের সূত্র",
+        "story_no_summary": "{n}টি সংবাদমাধ্যম এই খবর প্রকাশ করেছে। বিস্তারিত পড়তে নিচের যেকোনো লিংকে যান।",
+        "story_reports": "সব সংবাদমাধ্যমের প্রতিবেদন",
+        "story_total": "মোট {n}টি সংবাদমাধ্যম",
+        "story_first": "প্রথম প্রকাশ",
+        "story_last": "সর্বশেষ",
+        "story_note": "লিংকে ক্লিক করলে সংশ্লিষ্ট সংবাদমাধ্যমের পাতা নতুন ট্যাবে খুলবে।",
+        "story_google": "কিছু লিংক গুগল নিউজ হয়ে খোলে। সেটি কয়েক মুহূর্তের মধ্যে সংবাদমাধ্যমের নিজস্ব পাতায় নিয়ে যায়।",
+        "story_open": "পড়ুন",
     },
     "en": {
         "top": "Top stories",
@@ -67,14 +77,14 @@ UI = {
         "yesterday": "Yesterday",
         "empty": "No stories yet.",
         "reported_by": "Reported by",
-        "disclaimer": "This site shows headlines and links, plus the publisher's photo and a short summary for the lead story. Each report belongs to its publisher.",
+        "disclaimer": "This site shows headlines and links, plus a short line from the publisher (and a photo for the lead story). Each report belongs to its publisher.",
         "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         "archive_title": "Daily top stories archive",
         "archive_intro": "Each day's stories covered by the most outlets.",
         "stories": "stories",
         "about_title": "About this site",
         "about_p1": "This site lists headlines from many news outlets in one place. Reports about the same event are grouped together. The more outlets cover an event, the higher it sits.",
-        "about_p2": "We do not copy full reports. The lead story shows one photo and a short summary from the publisher's own site, with credit. The photo is not stored on our server. Each headline links to the publisher's own page.",
+        "about_p2": "We do not copy full reports. The lead story shows one photo and a short summary from the publisher's own site, with credit. The photo is not stored on our server. Each headline opens a page on this site with a short summary and a link to every outlet's report. Those links open the outlet's own page in a new tab.",
         "about_p3": "Grouping is automatic and can be wrong. To check a story, read the original report.",
         "sources": "Sources we read headlines from",
         "home": "Home",
@@ -96,6 +106,16 @@ UI = {
         "lead_count": "Reported by {n} outlets",
         "photo": "Photo",
         "more": "Show more",
+        "story_summary": "In brief",
+        "story_summary_from": "Summary from",
+        "story_no_summary": "{n} outlets reported this story. Open any link below to read it.",
+        "story_reports": "Reports from every outlet",
+        "story_total": "{n} outlets in all",
+        "story_first": "First reported",
+        "story_last": "Latest",
+        "story_note": "Each link opens the outlet's own page in a new tab.",
+        "story_google": "Some links go through Google News, which sends you on to the outlet's own page within a moment.",
+        "story_open": "Read",
     },
 }
 
@@ -197,20 +217,25 @@ def page(ctx: Ctx, title: str, body: str, root: str = "", desc: str = "", canoni
 """
 
 
+def story_path(cid: str) -> str:
+    """Where a story's own page lives, relative to the site root."""
+    return f"story/{cid}.html"
+
+
 def count_html(ctx: Ctx, n: int, cls: str = "c-count") -> str:
     """Just the number of outlets, big, with a hidden full label for screen readers."""
     label = f"{ctx.n(n)}{'' if ctx.ui == 'bn' else ' '}{ctx.t['outlets']}"
     return f'<span class="{cls}" title="{esc(label)}"><span aria-hidden="true">{esc(ctx.n(n))}</span><span class="sr">{esc(label)}</span></span>'
 
 
-def card(ctx: Ctx, cl: dict, show_when: bool = True, extra: bool = False) -> str:
+def card(ctx: Ctx, cl: dict, show_when: bool = True, extra: bool = False, root: str = "") -> str:
     when = f'<time datetime="{esc(cl["latest"])}">{esc(ctx.when(cl["latest"]))}</time>' if show_when else ""
     # Outlet names stay in the search text only, not on screen.
     hay = " ".join([cl["title"]] + [ctx.outlet_name(o) for o in cl["outlets"]]).lower()
     return (
         f'<article class="card{" extra" if extra else ""}" data-lang="{esc(cl["lang"])}" data-hay="{esc(hay)}">'
         '<div class="c-main">'
-        f'<h3 lang="{esc(cl["lang"])}"><a href="{esc(href(cl["rep_url"]))}" target="_blank" rel="noopener noreferrer">{esc(cl["title"])}</a></h3>'
+        f'<h3 lang="{esc(cl["lang"])}"><a href="{root}{esc(story_path(cl["id"]))}">{esc(cl["title"])}</a></h3>'
         f"{when}</div>"
         f'{count_html(ctx, cl["n_outlets"])}'
         "</article>"
@@ -236,7 +261,7 @@ def _lb_rows(ctx: Ctx, rows: list) -> str:
             f'<li class="lb-row" data-lang="{esc(r["lang"])}" data-hay="{esc(hay)}">'
             '<span class="lb-rank" aria-hidden="true"></span>'
             '<div class="lb-main">'
-            f'<a class="lb-title" lang="{esc(r["lang"])}" href="{esc(href(r["url"]))}" target="_blank" rel="noopener noreferrer">{esc(r["title"])}</a>'
+            f'<a class="lb-title" lang="{esc(r["lang"])}" href="{esc(story_path(r["id"]))}">{esc(r["title"])}</a>'
             f'<div class="lb-sub">{new}<time datetime="{esc(r["latest"])}">{esc(ctx.when(r["latest"]))}</time></div>'
             "</div>"
             f'{count_html(ctx, r["n"], "c-count lb-count")}'
@@ -298,7 +323,7 @@ def lead_banner(ctx: Ctx, ld: dict) -> str:
     count = t["lead_count"].format(n=ctx.n(ld["n"]))
     return (
         f'<section id="lead" class="lead{"" if photo else " noimg"}" aria-label="{esc(tag)}">'
-        f'<a class="lead-link" href="{esc(href(ld["url"]))}" target="_blank" rel="noopener noreferrer">'
+        f'<a class="lead-link" href="{esc(story_path(ld["id"]))}">'
         f"{photo}"
         '<div class="lead-body">'
         f'<span class="lead-tag">{esc(tag)}</span>'
@@ -347,7 +372,7 @@ def home(ctx: Ctx, top: list, latest: list, lb: dict = None) -> str:
 
 
 def archive_day(ctx: Ctx, ymd: str, clusters: list) -> str:
-    cards = "".join(card(ctx, c) for c in clusters) or f'<p class="empty">{esc(ctx.t["empty"])}</p>'
+    cards = "".join(card(ctx, c, root="../") for c in clusters) or f'<p class="empty">{esc(ctx.t["empty"])}</p>'
     label = ctx.day_label(ymd)
     body = (
         f'<p class="crumb"><a href="../">{esc(ctx.t["archive"])}</a></p>'
@@ -367,6 +392,57 @@ def archive_index(ctx: Ctx, days: list) -> str:
     ) or f'<li class="empty">{esc(ctx.t["empty"])}</li>'
     body = f'<h1>{esc(ctx.t["archive_title"])}</h1><p>{esc(ctx.t["archive_intro"])}</p><ul class="days">{rows}</ul>'
     return page(ctx, ctx.t["archive_title"], body, root="../", desc=ctx.t["archive_intro"], canonical_path="archive/")
+
+
+def _is_google(url: str) -> bool:
+    return urlsplit(url).netloc.lower().endswith("news.google.com")
+
+
+def story(ctx: Ctx, cl: dict, summary: dict = None) -> str:
+    """One story's own page: a short summary on top, then a link to every outlet's report."""
+    t = ctx.t
+    summary = summary or {}
+    arts = sorted(cl["articles"], key=lambda a: a["pub"], reverse=True)
+    lang = cl["lang"]
+    if summary.get("desc"):
+        box = (
+            f'<p class="sum-text" lang="{esc(lang)}">{esc(summary["desc"])}</p>'
+            f'<p class="sum-from">{esc(t["story_summary_from"])}: {esc(ctx.outlet_name(summary.get("credit", "")))}</p>'
+        )
+    else:
+        box = f'<p class="sum-text">{esc(t["story_no_summary"].format(n=ctx.n(cl["n_outlets"])))}</p>'
+    rows = "".join(
+        '<li class="src-row">'
+        f'<a class="src-link" href="{esc(href(a["url"]))}" target="_blank" rel="noopener noreferrer">'
+        f'<span class="src-name">{esc(ctx.outlet_name(a["outlet"]))}</span>'
+        f'<span class="src-title" lang="{esc(a.get("lang", lang))}">{esc(a["title"])}</span></a>'
+        f'<time datetime="{esc(a["pub"])}">{esc(ctx.when(a["pub"]))}</time>'
+        "</li>"
+        for a in arts
+    )
+    notes = f'<p class="muted src-note">{esc(t["story_note"])}</p>'
+    if any(_is_google(a["url"]) for a in arts):
+        notes += f'<p class="muted src-note">{esc(t["story_google"])}</p>'
+    meta = (
+        f'<p class="story-meta">{esc(t["story_total"].format(n=ctx.n(cl["n_outlets"])))}'
+        f' · {esc(t["story_first"])}: <time datetime="{esc(cl["first"])}">{esc(ctx.when(cl["first"]))}</time>'
+        f' · {esc(t["story_last"])}: <time datetime="{esc(cl["latest"])}">{esc(ctx.when(cl["latest"]))}</time></p>'
+    )
+    body = (
+        f'<p class="crumb"><a href="../">{esc(t["back"])}</a></p>'
+        '<article class="story">'
+        f'<h1 class="story-title" lang="{esc(lang)}">{esc(cl["title"])}</h1>'
+        f"{meta}"
+        f'<section class="story-sum" aria-label="{esc(t["story_summary"])}"><h2>{esc(t["story_summary"])}</h2>{box}</section>'
+        f'<section class="story-src"><h2>{esc(t["story_reports"])} ({esc(ctx.n(len(arts)))})</h2>'
+        f'<ul class="src-list">{rows}</ul>{notes}</section>'
+        "</article>"
+    )
+    return page(
+        ctx, cl["title"], body, root="../",
+        desc=summary.get("desc") or t["story_no_summary"].format(n=ctx.n(cl["n_outlets"])),
+        canonical_path=story_path(cl["id"]),
+    )
 
 
 def about(ctx: Ctx) -> str:
@@ -408,7 +484,7 @@ def rss(ctx: Ctx, top: list) -> str:
         items.append(
             "<item>"
             f"<title>{x(c['title'])}</title>"
-            f"<link>{x(href(c['rep_url']))}</link>"
+            f"<link>{x(href(ctx.abs_url(story_path(c['id']))))}</link>"
             f"<guid isPermaLink=\"false\">{x(c['id'])}</guid>"
             f"<pubDate>{pub}</pubDate>"
             f"<description>{x(ctx.t['reported_by'] + ': ' + names)}</description>"
@@ -423,8 +499,8 @@ def rss(ctx: Ctx, top: list) -> str:
     )
 
 
-def sitemap(ctx: Ctx, archive_days: list) -> str:
-    urls = ["", "about.html", "archive/"] + [f"archive/{d}.html" for d in archive_days]
+def sitemap(ctx: Ctx, archive_days: list, story_ids: list = ()) -> str:
+    urls = ["", "about.html", "archive/"] + [f"archive/{d}.html" for d in archive_days] + [story_path(i) for i in story_ids]
     body = "".join(f"<url><loc>{html.escape(ctx.abs_url(u))}</loc></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
 

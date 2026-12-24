@@ -143,24 +143,53 @@ def main(argv=None) -> int:
     lb["lead"] = lead.pick(
         lb, clusters, direct_ids, meta, now, cfg["user_agent"], None if args.fixtures else lead.fetch_meta
     )
-    meta = lead.prune_cache(meta, now)
-    write_json(data_dir / "state.json", {"updated": now.isoformat(), "items": items, "meta": meta})
     ld = lb["lead"]
     lead_line = (
         f"Lead story: {ld['n']} outlets, photo: {ld['credit'] or 'none'}, summary: {'yes' if ld['desc'] else 'no'}"
         if ld else "Lead story: none (no story reported by 2 or more outlets)"
     )
     print(lead_line)
-    if summary:
-        with open(summary, "a", encoding="utf-8") as fh:
-            fh.write("\n**" + lead_line + "**\n")
 
     update_archive(data_dir, clusters, ctx, cfg)
     archive = load_archive(data_dir)
 
+    # Every story that a page links to gets its own page on this site. The lead comes first so it gets
+    # the first pick of the small budget for reading outlet pages.
+    by_id = {c["id"]: c for c in clusters}
+    pages = {}
+    if ld and ld["id"] in by_id:
+        pages[ld["id"]] = by_id[ld["id"]]
+    for c in top + latest:
+        pages.setdefault(c["id"], c)
+    for r in lb["hour"] + lb["day"]:
+        if r["id"] in by_id:
+            pages.setdefault(r["id"], by_id[r["id"]])
+    for day_clusters in archive.values():
+        for c in day_clusters:
+            pages.setdefault(c["id"], c)
+
+    fetch = None if args.fixtures else lead.fetch_meta
+    budget = {"left": int(cfg.get("story_fetch_per_run", 8))}
+    may_fetch = {c["id"] for c in top[: int(cfg.get("story_fetch_top", 15))]} | ({ld["id"]} if ld else set())
+    summaries = {
+        cid: lead.find_summary(c, direct_ids, meta, now, cfg["user_agent"], fetch if cid in may_fetch else None, budget)
+        for cid, c in pages.items()
+    }
+    pages_line = (
+        f"Story pages: {len(pages)}, with a publisher summary: {sum(1 for v in summaries.values() if v['desc'])}"
+    )
+    print(pages_line)
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write("\n**" + lead_line + "**\n\n**" + pages_line + "**\n")
+
+    meta = lead.prune_cache(meta, now)
+    write_json(data_dir / "state.json", {"updated": now.isoformat(), "items": items, "meta": meta})
+
     if out.exists():
         shutil.rmtree(out)
     (out / "archive").mkdir(parents=True)
+    (out / "story").mkdir()
     for f in (ROOT / "static").iterdir():
         shutil.copy(f, out / f.name)
 
@@ -173,10 +202,12 @@ def main(argv=None) -> int:
     (out / "archive" / "index.html").write_text(
         render.archive_index(ctx, [(d, len(archive[d])) for d in days]), encoding="utf-8"
     )
+    for cid, c in pages.items():
+        (out / "story" / f"{cid}.html").write_text(render.story(ctx, c, summaries.get(cid)), encoding="utf-8")
     (out / "rss.xml").write_text(render.rss(ctx, top), encoding="utf-8")
     (out / "robots.txt").write_text(render.robots(ctx), encoding="utf-8")
     if ctx.site_url:
-        (out / "sitemap.xml").write_text(render.sitemap(ctx, days), encoding="utf-8")
+        (out / "sitemap.xml").write_text(render.sitemap(ctx, days, [i for i, c in pages.items() if c["n_outlets"] >= cfg["min_outlets_for_top"]]), encoding="utf-8")
     write_json(out / "data.json", {"generated": now.isoformat(), "top": top, "latest": latest, "trending": lb})
 
     print(
