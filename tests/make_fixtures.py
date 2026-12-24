@@ -54,13 +54,32 @@ def rfc822(minutes: int) -> str:
     return f"Thu, 24 Dec 2026 {h:02d}:{m:02d}:00 +0000"
 
 
+# Some items carry a photo and a summary, like real feeds do.
+EXTRA = {
+    "এলপিজির দাম বাড়ল, ১২ কেজির সিলিন্ডার ১৪৫০ টাকা": (
+        "https://img.example.com/lpg.jpg",
+        "<p>ভোক্তা পর্যায়ে ১২ কেজি এলপিজি সিলিন্ডারের নতুন দাম কার্যকর হয়েছে আজ থেকে।</p>",
+    ),
+    "যান্ত্রিক ত্রুটিতে মেট্রোরেল বন্ধ ২০ মিনিট": ("https://img.example.com/logo-default.png", "short"),
+}
+
+
 def write_rss(feed_id: str, rows: list) -> None:
+    def extra(t):
+        if t not in EXTRA:
+            return ""
+        img, desc = EXTRA[t]
+        return f'<media:content url="{img}" medium="image"/><description><![CDATA[{desc}]]></description>'
+
     items = "".join(
         f"<item><title>{escape(t)}</title><link>https://example.com/{feed_id}/{i}?utm_source=rss</link>"
-        f"<pubDate>{rfc822(m)}</pubDate></item>"
+        f"<pubDate>{rfc822(m)}</pubDate>{extra(t)}</item>"
         for i, (_, m, t) in enumerate(rows)
     )
-    xml = f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{feed_id}</title>{items}</channel></rss>'
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">'
+        f"<channel><title>{feed_id}</title>{items}</channel></rss>"
+    )
     (OUT / f"{feed_id}.xml").write_text(xml, encoding="utf-8")
 
 

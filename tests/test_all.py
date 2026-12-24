@@ -6,8 +6,8 @@ import unittest
 from datetime import timezone
 from pathlib import Path
 
-from aggregator import build, trending
-from aggregator.feeds import _load_one, is_junk_title, parse_feed, pick_due, strip_source
+from aggregator import build, lead, trending
+from aggregator.feeds import _load_one, clean_desc, clean_img, is_junk_title, parse_feed, pick_due, strip_source
 from aggregator.text import canon_url, clean_title, tokens
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -265,10 +265,6 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(code, 2)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class RotationAndJunkTests(unittest.TestCase):
     def test_junk_titles_are_caught_and_real_ones_kept(self):
         for t in ("২০২৬-১২-২৪ / যুগান্তর ইপেপার", "দৈনিক আমাদের সময় ই-পেপার - ২৪ ডিসেম্বর ২০২৬ - পাতা ৯",
@@ -296,3 +292,144 @@ class RotationAndJunkTests(unittest.TestCase):
         feeds = [{"id": "a"}, {"id": "b"}]
         chosen, later = pick_due(feeds, datetime.fromisoformat("2026-12-24T00:00:00+00:00"), 27, 30)
         self.assertEqual((len(chosen), len(later)), (2, 0))
+
+
+PAGE = b"""<html><head><meta charset="utf-8"><title>x</title>
+<meta property="og:image" content="/media/lead.jpg">
+<meta property="og:description" content="  A short line about the story,   with spacing.  It says enough to be useful here.  ">
+</head><body><meta property="og:image" content="https://evil.example/ignored.jpg"></body></html>"""
+
+
+class LeadStoryTests(unittest.TestCase):
+    NOW = __import__("datetime").datetime.fromisoformat("2026-12-24T09:00:00+00:00")
+
+    def cluster(self):
+        arts = [
+            {"outlet": "gnews-paper", "url": "https://news.google.com/rss/articles/X", "title": "t", "pub": "2026-12-24T08:50:00+00:00"},
+            {"outlet": "direct-a", "url": "https://a.example/1", "title": "t", "pub": "2026-12-24T08:40:00+00:00"},
+            {"outlet": "direct-b", "url": "https://b.example/2", "title": "t", "pub": "2026-12-24T08:30:00+00:00"},
+        ]
+        return {"id": "c1", "articles": arts}
+
+    def test_photo_and_summary_come_out_of_feed_text(self):
+        xml = (b'<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Headline long enough here</title>'
+               b'<link>https://e.com/1</link><media:content url="https://img.e.com/p.jpg" medium="image"/>'
+               b'<description><![CDATA[<p>Heavy rain is expected across the coast today, the office said.</p><p>Read more</p>]]></description></item>'
+               b'<item><title>Second headline long enough</title><link>https://e.com/2</link>'
+               b'<media:content url="https://img.e.com/site-logo.png" medium="image"/><description>tiny</description></item></channel></rss>')
+        rows = parse_feed(xml, timezone.utc)
+        self.assertEqual(clean_img(rows[0]["img"]), "https://img.e.com/p.jpg")
+        self.assertTrue(clean_desc(rows[0]["desc"]).startswith("Heavy rain is expected"))
+        self.assertNotIn("<p>", clean_desc(rows[0]["desc"]))
+        self.assertEqual(clean_img(rows[1]["img"]), "")  # a logo is not a story photo
+        self.assertEqual(clean_desc(rows[1]["desc"]), "")
+
+    def test_desc_that_only_repeats_the_headline_is_dropped(self):
+        self.assertEqual(clean_desc("Heavy rain expected along the coast today", "Heavy rain expected along the coast today"), "")
+        self.assertLessEqual(len(clean_desc("word " * 200)), 221)
+
+    def test_img_must_be_http(self):
+        self.assertEqual(clean_img("javascript:alert(1)"), "")
+        self.assertEqual(clean_img("data:image/png;base64,AAAA"), "")
+        self.assertEqual(clean_img("//cdn.e.com/a.jpg"), "https://cdn.e.com/a.jpg")
+
+    def test_og_tags_are_read_from_the_head_only(self):
+        m = lead.extract_meta(PAGE, "https://a.example/1")
+        self.assertEqual(m["img"], "https://a.example/media/lead.jpg")
+        self.assertTrue(m["desc"].startswith("A short line about the story, with spacing."))
+
+    def test_page_fetch_only_for_direct_outlets_and_results_are_cached(self):
+        calls = []
+
+        def fake(url, ua):
+            calls.append(url)
+            return {"img": "https://img.example/" + url[-1] + ".jpg", "desc": "Summary line that is long enough to keep."}
+
+        cache = {}
+        got = lead.find_media(self.cluster(), {"direct-a", "direct-b"}, cache, self.NOW, "ua", fake)
+        self.assertEqual(got["credit"], "direct-a")
+        self.assertEqual(calls, ["https://a.example/1"])  # stops once it has both; never asks Google
+        again = lead.find_media(self.cluster(), {"direct-a", "direct-b"}, cache, self.NOW, "ua", fake)
+        self.assertEqual(again["img"], got["img"])
+        self.assertEqual(len(calls), 1)
+
+    def test_a_miss_is_not_retried_straight_away_but_later(self):
+        from datetime import timedelta
+        calls = []
+
+        def nothing(url, ua):
+            calls.append(url)
+            return {"img": "", "desc": ""}
+
+        cache = {}
+        lead.find_media(self.cluster(), {"direct-a"}, cache, self.NOW, "ua", nothing)
+        lead.find_media(self.cluster(), {"direct-a"}, cache, self.NOW + timedelta(hours=1), "ua", nothing)
+        self.assertEqual(len(calls), 1)
+        lead.find_media(self.cluster(), {"direct-a"}, cache, self.NOW + timedelta(hours=4), "ua", nothing)
+        self.assertEqual(len(calls), 2)
+
+    def test_network_error_does_not_stop_the_build(self):
+        def boom(url, ua):
+            raise OSError("down")
+
+        got = lead.find_media(self.cluster(), {"direct-a"}, {}, self.NOW, "ua", boom)
+        self.assertEqual(got, {"img": "", "credit": "", "desc": ""})
+
+
+class LayoutTests(unittest.TestCase):
+    """The page the reader sees: lead banner, number-only rows, short lists."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.out, self.data = self.tmp / "site", self.tmp / "data"
+        args = ["--fixtures", str(FIX), "--feeds", str(ROOT / "tests/feeds.test.json"),
+                "--out", str(self.out), "--data", str(self.data), "--now", NOW]
+        self.assertEqual(build.main(args), 0)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def page(self):
+        return (self.out / "index.html").read_text(encoding="utf-8")
+
+    def test_lead_banner_has_photo_summary_and_count(self):
+        page = self.page()
+        self.assertIn('id="lead"', page)
+        self.assertIn('src="https://img.example.com/lpg.jpg"', page)
+        self.assertIn("ভোক্তা পর্যায়ে ১২ কেজি এলপিজি", page)
+        self.assertIn("টি সংবাদমাধ্যমে প্রকাশিত", page)
+        self.assertIn('class="lead-count"', page)
+        self.assertIn("ছবি:", page)  # photo credit
+
+    def test_logo_image_is_not_used(self):
+        self.assertNotIn("logo-default.png", self.page())
+
+    def test_rows_show_a_number_and_no_outlet_names(self):
+        page = self.page()
+        self.assertNotIn('class="srcs"', page)
+        self.assertIn('class="c-count', page)
+        for name in ("প্রথম আলো", "জাগো নিউজ", "ঢাকা পোস্ট"):
+            self.assertNotIn(f">{name}<", page.split('class="lb-active"')[0])  # only the busiest-outlets box names outlets
+        self.assertNotIn("lb-bar", page)
+
+    def test_lists_are_short_at_first(self):
+        page = self.page()
+        self.assertIn('class="more"', page)
+        self.assertIn('class="card extra"', page)
+
+    def test_site_is_named_beyond_bangla(self):
+        page = self.page()
+        self.assertIn("<title>Beyond Bangla</title>", page)
+        self.assertIn('class="brand" href="./">Beyond Bangla</a>', page)
+        self.assertNotIn("নিউজ ডেস্ক", page)
+
+    def test_photo_is_not_loaded_over_plain_http(self):
+        from aggregator import render
+        ctx = render.Ctx(json.loads((ROOT / "config.json").read_text(encoding="utf-8")), [{"id": "o", "name": "O"}], self.tmp and __import__("datetime").datetime.fromisoformat("2026-12-24T09:00:00+00:00"))
+        html_ = render.lead_banner(ctx, {"id": "1", "title": "T", "lang": "en", "url": "https://e.com/1", "n": 2, "period": "hour",
+                                          "latest": "2026-12-24T08:00:00+00:00", "img": "http://cdn.e.com/a.jpg?x=1&y=2", "credit": "o", "desc": ""})
+        self.assertIn('src="https://cdn.e.com/a.jpg?x=1&amp;y=2"', html_)
+
+
+if __name__ == "__main__":
+    unittest.main()
