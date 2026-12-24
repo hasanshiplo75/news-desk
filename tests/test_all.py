@@ -7,7 +7,7 @@ from datetime import timezone
 from pathlib import Path
 
 from aggregator import build, trending
-from aggregator.feeds import _load_one, parse_feed, strip_source
+from aggregator.feeds import _load_one, is_junk_title, parse_feed, pick_due, strip_source
 from aggregator.text import canon_url, clean_title, tokens
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -267,3 +267,32 @@ class BuildTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RotationAndJunkTests(unittest.TestCase):
+    def test_junk_titles_are_caught_and_real_ones_kept(self):
+        for t in ("২০২৬-১২-২৪ / যুগান্তর ইপেপার", "দৈনিক আমাদের সময় ই-পেপার - ২৪ ডিসেম্বর ২০২৬ - পাতা ৯",
+                  "24 Dec 2026 / Page 3 / Second Edition", "Video Gallery / Bangladesh Pratidin / Highest Circulated Newspaper",
+                  "সর্বশেষ খবর / ব্রেকিং নিউজ, বাংলাদেশ ও বিশ্ব সংবাদ", "Rtv Sokaler Songbad / সকালের সংবাদ / ২৪ ডিসেম্বর , ২০২৬ / 10 AM / Rtv"):
+            self.assertTrue(is_junk_title(t), t)
+        for t in ("চীনের জে-১০সিই যুদ্ধবিমান কিনছে বাংলাদেশ", "Gold prices rise by Tk1,526 per bhori",
+                  "রাজধানীসহ দেশের বিভিন্ন স্থানে ৫.১ মাত্রার ভূমিকম্প অনুভূত"):
+            self.assertFalse(is_junk_title(t), t)
+
+    def test_every_google_feed_gets_a_turn(self):
+        from datetime import datetime, timedelta
+        feeds = [{"id": f"f{i}"} for i in range(54)]
+        t0 = datetime.fromisoformat("2026-12-24T00:00:00+00:00")
+        seen = set()
+        for k in range(4):  # two hours of 30-minute runs
+            chosen, later = pick_due(feeds, t0 + timedelta(minutes=30 * k), 27, 30)
+            self.assertEqual(len(chosen), 27)
+            self.assertEqual(len(chosen) + len(later), 54)
+            seen |= {f["id"] for f in chosen}
+        self.assertEqual(len(seen), 54)
+
+    def test_small_list_is_read_in_full(self):
+        from datetime import datetime
+        feeds = [{"id": "a"}, {"id": "b"}]
+        chosen, later = pick_due(feeds, datetime.fromisoformat("2026-12-24T00:00:00+00:00"), 27, 30)
+        self.assertEqual((len(chosen), len(later)), (2, 0))
