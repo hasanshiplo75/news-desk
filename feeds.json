@@ -1,17 +1,446 @@
 {
-  "_note": "None of these URLs were tested when this file was written. The first build prints and saves a feed health report. Fix or remove any feed marked error. Set enabled to false to skip a feed. type is rss (RSS or Atom) or news_sitemap (Google News sitemap).",
-  "feeds": [
-    {"id": "prothom-alo",    "name": "প্রথম আলো",        "home": "https://www.prothomalo.com",     "url": "https://www.prothomalo.com/feed/",            "lang": "bn", "type": "rss", "enabled": true},
-    {"id": "bangla-tribune", "name": "বাংলা ট্রিবিউন",   "home": "https://www.banglatribune.com",  "url": "https://www.banglatribune.com/feed",          "lang": "bn", "type": "rss", "enabled": true},
-    {"id": "jagonews24",     "name": "জাগো নিউজ",        "home": "https://www.jagonews24.com",     "url": "https://www.jagonews24.com/rss/rss.xml",      "lang": "bn", "type": "rss", "enabled": true},
-    {"id": "dhaka-post",     "name": "ঢাকা পোস্ট",       "home": "https://www.dhakapost.com",      "url": "https://www.dhakapost.com/rss/rss.xml",       "lang": "bn", "type": "rss", "enabled": true},
-    {"id": "daily-bangladesh","name": "ডেইলি বাংলাদেশ",  "home": "https://www.daily-bangladesh.com","url": "https://www.daily-bangladesh.com/rss/rss.xml","lang": "bn", "type": "rss", "enabled": true},
-    {"id": "kaler-kantho",   "name": "কালের কণ্ঠ",       "home": "https://www.kalerkantho.com",    "url": "https://www.kalerkantho.com/rss.xml",         "lang": "bn", "type": "rss", "enabled": true},
-    {"id": "jugantor",       "name": "যুগান্তর",         "home": "https://www.jugantor.com",       "url": "https://www.jugantor.com/feed/rss.xml",       "lang": "bn", "type": "rss", "enabled": true},
-    {"id": "samakal",        "name": "সমকাল",            "home": "https://samakal.com",            "url": "https://samakal.com/rss.xml",                 "lang": "bn", "type": "rss", "enabled": true},
-    {"id": "prothom-alo-en", "name": "Prothom Alo English","home": "https://en.prothomalo.com",    "url": "https://en.prothomalo.com/feed/",             "lang": "en", "type": "rss", "enabled": true},
-    {"id": "dhaka-tribune",  "name": "Dhaka Tribune",    "home": "https://www.dhakatribune.com",   "url": "https://www.dhakatribune.com/articles.rss",   "lang": "en", "type": "rss", "enabled": true},
-    {"id": "tbs",            "name": "The Business Standard","home": "https://www.tbsnews.net",    "url": "https://www.tbsnews.net/rss.xml",             "lang": "en", "type": "rss", "enabled": true},
-    {"id": "daily-star",     "name": "The Daily Star",   "home": "https://www.thedailystar.net",   "url": "https://www.thedailystar.net/frontpage/rss.xml","lang": "en", "type": "rss", "enabled": false, "note": "One directory says this outlet has no official RSS feed. Try its news sitemap instead."}
-  ]
+ "_note": "Direct feeds are read from each outlet. Entries with gnews=true are read through Google News search (site: query) because the outlet's own site blocks GitHub's servers with a Cloudflare bot check. shift_hours corrects a feed that labels local time as UTC. The first build prints a feed health table.",
+ "feeds": [
+  {
+   "id": "prothom-alo",
+   "name": "প্রথম আলো",
+   "home": "https://www.prothomalo.com/",
+   "url": "https://www.prothomalo.com/feed/",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true
+  },
+  {
+   "id": "jagonews24",
+   "name": "জাগো নিউজ",
+   "home": "https://www.jagonews24.com/",
+   "url": "https://www.jagonews24.com/rss/rss.xml",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true
+  },
+  {
+   "id": "dhaka-post",
+   "name": "ঢাকা পোস্ট",
+   "home": "https://www.dhakapost.com/",
+   "url": "https://www.dhakapost.com/rss/rss.xml",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true
+  },
+  {
+   "id": "daily-bangladesh",
+   "name": "ডেইলি বাংলাদেশ",
+   "home": "https://www.daily-bangladesh.com/",
+   "url": "https://www.daily-bangladesh.com/rss",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "shift_hours": -6
+  },
+  {
+   "id": "sangbad",
+   "name": "সংবাদ",
+   "home": "https://sangbad.net.bd/",
+   "url": "https://sangbad.net.bd/rss.xml",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true
+  },
+  {
+   "id": "ajker-patrika",
+   "name": "আজকের পত্রিকা",
+   "home": "https://www.ajkerpatrika.com/",
+   "url": "https://www.ajkerpatrika.com/feed",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true
+  },
+  {
+   "id": "channel-i",
+   "name": "চ্যানেল আই",
+   "home": "https://www.channelionline.com/",
+   "url": "https://www.channelionline.com/rss.xml",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true
+  },
+  {
+   "id": "bbc-bangla",
+   "name": "বিবিসি বাংলা",
+   "home": "https://www.bbc.com/bengali",
+   "url": "https://feeds.bbci.co.uk/bengali/rss.xml",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true
+  },
+  {
+   "id": "prothom-alo-en",
+   "name": "Prothom Alo English",
+   "home": "https://en.prothomalo.com/",
+   "url": "https://en.prothomalo.com/feed/",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true
+  },
+  {
+   "id": "new-nation",
+   "name": "The New Nation",
+   "home": "https://thedailynewnation.com/",
+   "url": "https://thedailynewnation.com/news-sitemap.xml",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true
+  },
+  {
+   "id": "bangla-tribune",
+   "name": "বাংলা ট্রিবিউন",
+   "home": "https://banglatribune.com/",
+   "url": "https://news.google.com/rss/search?q=site:banglatribune.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "kaler-kantho",
+   "name": "কালের কণ্ঠ",
+   "home": "https://kalerkantho.com/",
+   "url": "https://news.google.com/rss/search?q=site:kalerkantho.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "jugantor",
+   "name": "যুগান্তর",
+   "home": "https://jugantor.com/",
+   "url": "https://news.google.com/rss/search?q=site:jugantor.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "samakal",
+   "name": "সমকাল",
+   "home": "https://samakal.com/",
+   "url": "https://news.google.com/rss/search?q=site:samakal.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "ittefaq",
+   "name": "ইত্তেফাক",
+   "home": "https://ittefaq.com.bd/",
+   "url": "https://news.google.com/rss/search?q=site:ittefaq.com.bd+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "janakantha",
+   "name": "জনকণ্ঠ",
+   "home": "https://dailyjanakantha.com/",
+   "url": "https://news.google.com/rss/search?q=site:dailyjanakantha.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "naya-diganta",
+   "name": "নয়া দিগন্ত",
+   "home": "https://dailynayadiganta.com/",
+   "url": "https://news.google.com/rss/search?q=site:dailynayadiganta.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "manab-zamin",
+   "name": "মানবজমিন",
+   "home": "https://mzamin.com/",
+   "url": "https://news.google.com/rss/search?q=site:mzamin.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "amar-desh",
+   "name": "আমার দেশ",
+   "home": "https://amardesh.com.bd/",
+   "url": "https://news.google.com/rss/search?q=site:amardesh.com.bd+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "amader-shomoy",
+   "name": "আমাদের সময়",
+   "home": "https://dainikamadershomoy.com/",
+   "url": "https://news.google.com/rss/search?q=site:dainikamadershomoy.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "inqilab",
+   "name": "ইনকিলাব",
+   "home": "https://dailyinqilab.com/",
+   "url": "https://news.google.com/rss/search?q=site:dailyinqilab.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "bd-pratidin",
+   "name": "বাংলাদেশ প্রতিদিন",
+   "home": "https://bd-pratidin.com/",
+   "url": "https://news.google.com/rss/search?q=site:bd-pratidin.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "banglanews24",
+   "name": "বাংলানিউজ২৪",
+   "home": "https://banglanews24.com/",
+   "url": "https://news.google.com/rss/search?q=site:banglanews24.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "risingbd",
+   "name": "রাইজিংবিডি",
+   "home": "https://risingbd.com/",
+   "url": "https://news.google.com/rss/search?q=site:risingbd.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "bdnews24-bn",
+   "name": "বিডিনিউজ২৪",
+   "home": "https://bangla.bdnews24.com/",
+   "url": "https://news.google.com/rss/search?q=site:bangla.bdnews24.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "kalbela",
+   "name": "কালবেলা",
+   "home": "https://kalbela.com/",
+   "url": "https://news.google.com/rss/search?q=site:kalbela.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "bhorer-kagoj",
+   "name": "ভোরের কাগজ",
+   "home": "https://bhorerkagoj.com/",
+   "url": "https://news.google.com/rss/search?q=site:bhorerkagoj.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "desh-rupantor",
+   "name": "দেশ রূপান্তর",
+   "home": "https://deshrupantor.com/",
+   "url": "https://news.google.com/rss/search?q=site:deshrupantor.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "protidiner-bd",
+   "name": "প্রতিদিনের বাংলাদেশ",
+   "home": "https://protidinerbangladesh.com/",
+   "url": "https://news.google.com/rss/search?q=site:protidinerbangladesh.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "somoy-tv",
+   "name": "সময় টিভি",
+   "home": "https://somoynews.tv/",
+   "url": "https://news.google.com/rss/search?q=site:somoynews.tv+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "jamuna-tv",
+   "name": "যমুনা টিভি",
+   "home": "https://jamuna.tv/",
+   "url": "https://news.google.com/rss/search?q=site:jamuna.tv+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "ekattor-tv",
+   "name": "একাত্তর টিভি",
+   "home": "https://ekattor.tv/",
+   "url": "https://news.google.com/rss/search?q=site:ekattor.tv+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "rtv",
+   "name": "আরটিভি",
+   "home": "https://rtvonline.com/",
+   "url": "https://news.google.com/rss/search?q=site:rtvonline.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "independent-tv",
+   "name": "ইন্ডিপেন্ডেন্ট টিভি",
+   "home": "https://itvbd.com/",
+   "url": "https://news.google.com/rss/search?q=site:itvbd.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "ntv",
+   "name": "এনটিভি",
+   "home": "https://ntvbd.com/",
+   "url": "https://news.google.com/rss/search?q=site:ntvbd.com+when:1d&hl=bn&gl=BD&ceid=BD:bn",
+   "lang": "bn",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "dhaka-tribune",
+   "name": "Dhaka Tribune",
+   "home": "https://dhakatribune.com/",
+   "url": "https://news.google.com/rss/search?q=site:dhakatribune.com+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "daily-star",
+   "name": "The Daily Star",
+   "home": "https://thedailystar.net/",
+   "url": "https://news.google.com/rss/search?q=site:thedailystar.net+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "tbs",
+   "name": "The Business Standard",
+   "home": "https://tbsnews.net/",
+   "url": "https://news.google.com/rss/search?q=site:tbsnews.net+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "new-age",
+   "name": "New Age",
+   "home": "https://newagebd.net/",
+   "url": "https://news.google.com/rss/search?q=site:newagebd.net+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "daily-sun",
+   "name": "Daily Sun",
+   "home": "https://daily-sun.com/",
+   "url": "https://news.google.com/rss/search?q=site:daily-sun.com+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "observer",
+   "name": "Daily Observer",
+   "home": "https://observerbd.com/",
+   "url": "https://news.google.com/rss/search?q=site:observerbd.com+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "bss",
+   "name": "BSS",
+   "home": "https://bssnews.net/",
+   "url": "https://news.google.com/rss/search?q=site:bssnews.net+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "unb",
+   "name": "UNB",
+   "home": "https://unb.com.bd/",
+   "url": "https://news.google.com/rss/search?q=site:unb.com.bd+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "independent",
+   "name": "The Independent",
+   "home": "https://theindependentbd.com/",
+   "url": "https://news.google.com/rss/search?q=site:theindependentbd.com+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  },
+  {
+   "id": "financial-express",
+   "name": "The Financial Express",
+   "home": "https://thefinancialexpress.com.bd/",
+   "url": "https://news.google.com/rss/search?q=site:thefinancialexpress.com.bd+when:1d&hl=en-BD&gl=BD&ceid=BD:en",
+   "lang": "en",
+   "type": "rss",
+   "enabled": true,
+   "gnews": true
+  }
+ ]
 }
