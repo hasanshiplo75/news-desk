@@ -455,8 +455,19 @@ class LayoutTests(unittest.TestCase):
         self.assertIn('id="poll"', page)
         self.assertIn("আজকের জরিপ", page)
         self.assertIn("অনানুষ্ঠানিক পাঠক জরিপ", page)
-        self.assertIn('data-backend=""', page)  # no database set, so no totals are promised
         self.assertGreaterEqual(page.count('class="poll-opt"'), 3)
+
+    def test_poll_totals_need_a_database_address(self):
+        cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+        for url, expect in (("", 'data-backend=""'), ("https://db.example.test/", 'data-backend="https://db.example.test"')):
+            cfg["poll_firebase_url"] = url
+            conf = self.tmp / "conf.json"
+            conf.write_text(json.dumps(cfg), encoding="utf-8")
+            out = self.tmp / ("site-" + ("on" if url else "off"))
+            args = ["--fixtures", str(FIX), "--feeds", str(ROOT / "tests/feeds.test.json"), "--config", str(conf),
+                    "--out", str(out), "--data", str(self.tmp / "data2"), "--now", NOW]
+            self.assertEqual(build.main(args), 0)
+            self.assertIn(expect, (out / "index.html").read_text(encoding="utf-8"))
 
     def test_site_is_named_beyond_bangla(self):
         page = self.page()
