@@ -10,7 +10,8 @@ It costs nothing to run. It needs no server, no database and no paid AI.
 - **Trending now**: a leaderboard of the stories the most outlets are reporting. One tab for the last hour, one for today. The number on the right of each row is how many outlets reported the story. A second box lists the outlets that published the most headlines today. The "New" tag marks a story that started inside the window.
 - **Top stories**: events covered by 2 or more outlets in the last 24 hours. The most widely reported come first.
 - **Latest**: every headline group, newest first.
-- Each list shows 8 rows at first. A "Show more" button opens the rest (`initial_rows` in `config.json`). Rows show the headline, the time and the number. They do not list outlet names.
+- Story page: click any row to open that story's own page on this site (story/<id>.html). It has a short summary on top and, below it, a link to every outlet's report. Those links open the outlet's own page in a new tab. The summary is the publisher's own line from its feed or share tag, with credit. When no outlet gives one, the page says how many outlets reported it. Links to outlets read through Google News go through news.google.com, which forwards to the outlet. Story pages exist for the stories on the home page and in the archive.
+Each list shows 8 rows at first. A "Show more" button opens the rest (`initial_rows` in `config.json`). Rows show the headline, the time and the number. They do not list outlet names.
 - **Archive**: one page per day with that day's most widely reported events. It grows by itself.
 - **About** page, `rss.xml`, `sitemap.xml`, `robots.txt` and search/language filters.
 
@@ -107,7 +108,7 @@ To run against the real feeds, use `python -m aggregator.build`.
 
 - Each outlet's website has terms of use. Read them. Some forbid automated reading or reuse of headlines.
 - The bot sends a clear name in its requests. It reads each feed about once an hour.
-- Photos appear only in the lead banner, are linked from the publisher (never stored), and carry a credit. Do not add more photos or any full text. Link to the original instead. Before it opens a story page for a photo, the bot reads that site's robots.txt and skips the page if it is not allowed.
+- Photos appear only in the lead banner, are linked from the publisher (never stored), and carry a credit. Story pages show a short summary, with credit, and no photo. At most 8 outlet pages are read per run for summaries (story_fetch_per_run in config.json). Do not add more photos or any full text. Link to the original instead. Before it opens a story page for a photo, the bot reads that site's robots.txt and skips the page if it is not allowed.
 - Hot-linking a publisher's photo is a gray area. If an outlet objects, switch its feed off in `feeds.json` or remove `img` handling in `aggregator/lead.py`.
 - Grouping is automatic and can be wrong. The About page says so.
 

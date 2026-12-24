@@ -20,5 +20,7 @@
   "google_per_run": 27,
   "google_delay_seconds": 3.0,
   "google_slot_minutes": 30,
-  "initial_rows": 8
+  "initial_rows": 8,
+  "story_fetch_per_run": 8,
+  "story_fetch_top": 15
 }
