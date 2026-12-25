@@ -2,11 +2,12 @@
 
 How it works
 1. Each build calls `choose` (which stories deserve a post?) and `make_cards` (one picture card each).
-   A card holds the publisher's photo with credit, the headline, and how many outlets reported the story.
-   When no usable photo is found the card is text only.
+   A card holds the publisher's photo with credit, the headline, the date, and the site name with its logo.
+   A story without a sharp, usable photo is skipped: nothing is ever posted without a real photo.
 2. The build writes the cards and a queue file (queue.json) to a folder that is NOT part of the website.
-3. A later workflow step runs `python -m aggregator.social post`. It posts the cards to a Facebook Page
-   with the Graph API. Nothing is posted unless FB_PAGE_ID and FB_PAGE_TOKEN are set. Without them the step
+3. A later workflow step runs `python -m aggregator.social post`. It posts the card to a Facebook Page
+   with the Graph API. The caption is the headline only. The link to the story page on this site goes in the
+   first comment. Nothing is posted unless FB_PAGE_ID and FB_PAGE_TOKEN are set. Without them the step
    is a dry run: it only says what it would post.
 
 Limits (all in config.json): a minimum number of outlets, a maximum age, a gap between posts, a daily cap.
@@ -24,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -36,8 +38,10 @@ from .text import ASCII_TO_BN
 ROOT = Path(__file__).resolve().parent.parent
 FONT_DIR = ROOT / "social" / "fonts"
 W, H = 1080, 1350  # 4:5, the tallest shape Facebook shows in full in the feed
+PHOTO_H = 760  # the photo fills the top of the card, W x PHOTO_H
 MAX_IMG = 6_000_000
-MIN_WIDTH = 480  # a smaller photo looks blurry on a card
+MAX_UPSCALE = 1.4  # a photo that must be enlarged more than this to fill its space looks blurry
+GENERIC_IMG = re.compile(r"logo|placeholder|no[-_]?image|noimage|favicon|avatar|dummy|sprite|default[-_](image|img|thumb|photo)", re.I)
 KEEP_POSTED_DAYS = 14
 
 # Stories with these words are never posted: sexual violence, suicide, and gruesome pictures.
@@ -85,7 +89,7 @@ def image_info(data: bytes):
 MIME = {"jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
 
 
-def fetch_image(url: str, user_agent: str, timeout: int = 15):
+def fetch_image(url: str, user_agent: str, timeout: int = 15, max_upscale: float = MAX_UPSCALE):
     """Download one photo for a card. Returns (bytes, kind) or None.
     It reads robots.txt first and gives up quietly on anything odd."""
     parts = urlsplit(url)
@@ -104,19 +108,32 @@ def fetch_image(url: str, user_agent: str, timeout: int = 15):
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = resp.read(MAX_IMG + 1)
-    return check_photo(data)
+    return check_photo(data, max_upscale)
 
 
-def check_photo(data: bytes):
+def check_photo(data: bytes, max_upscale: float = MAX_UPSCALE):
+    """(bytes, kind) when the photo is sharp enough to fill the card's photo area, else None."""
     if not data or len(data) > MAX_IMG:
         return None
     info = image_info(data)
     if not info:
         return None
-    kind, w, _ = info
-    if (w and w < MIN_WIDTH) or (not w and len(data) < 20_000):
-        return None
+    kind, w, h = info
+    if w and h:
+        if max(W / w, PHOTO_H / h) > max_upscale:
+            return None  # too small: it would have to be enlarged and would look blurry
+    elif len(data) < 60_000:
+        return None  # size unknown and the file is small
     return data, kind
+
+
+def generic_images(meta: dict) -> set:
+    """Photo addresses that many different story pages share. They are the outlet's logo or a stand-in picture."""
+    counts = {}
+    for m in meta.values():
+        if m.get("img"):
+            counts[m["img"]] = counts.get(m["img"], 0) + 1
+    return {u for u, n in counts.items() if n >= 3}
 
 
 def photo_candidates(cluster: dict, direct_ids: set, meta: dict, now: datetime, user_agent: str,
@@ -195,7 +212,7 @@ def may_post_now(state: dict, now: datetime, cfg: dict, tz) -> str:
 
 
 def choose(clusters: list, now: datetime, cfg: dict, state: dict, tz) -> tuple:
-    """(stories to post, reason when none). Biggest first, at most `social_max_per_run`."""
+    """(candidate stories, reason when none). Biggest first. `make_cards` keeps the first ones that have a good photo."""
     why = may_post_now(state, now, cfg, tz)
     if why:
         return [], why
@@ -221,8 +238,7 @@ def choose(clusters: list, now: datetime, cfg: dict, state: dict, tz) -> tuple:
             continue
         out.append(c)
     out.sort(key=lambda c: (c["n_outlets"], c["latest"]), reverse=True)
-    n = int(cfg.get("social_max_per_run", 1))
-    return out[:n], ("" if out else "no story reported by enough outlets that has not been posted")
+    return out[: int(cfg.get("social_candidates", 8))], ("" if out else "no story reported by enough outlets that has not been posted")
 
 
 # ---------------------------------------------------------------- the card
@@ -242,70 +258,66 @@ def _font_css() -> str:
     return "".join(faces)
 
 
+def logo_svg() -> str:
+    """The site's logo (the same picture as the browser tab icon), ready to place in the page."""
+    try:
+        text = (ROOT / "static" / "favicon.svg").read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    return text[text.index("<svg"):] if "<svg" in text else ""
+
+
 CARD_CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:%(w)dpx;height:%(h)dpx;overflow:hidden}
 body{font-family:'BB','Noto Sans Bengali','Noto Sans',sans-serif;font-weight:500;color:#14181f;background:#fff}
 .card{width:%(w)dpx;height:%(h)dpx;display:flex;flex-direction:column;position:relative}
-.ph{height:650px;position:relative;overflow:hidden;background:#0b6b4f;flex:none}
-.ph img{width:100%%;height:100%%;object-fit:cover;display:block}
-.ph .shade{position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0))}
+.ph{height:%(ph)dpx;position:relative;overflow:hidden;background:#0b6b4f;flex:none}
+.ph img{width:100%%;height:100%%;object-fit:cover;object-position:50%% 30%%;display:block}
+.ph .shade{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0))}
 .cat{position:absolute;left:48px;top:44px;background:#d9480f;color:#fff;font-weight:700;font-size:38px;line-height:1;padding:14px 28px 16px;border-radius:999px}
 .credit{position:absolute;right:36px;bottom:28px;background:rgba(0,0,0,.62);color:#fff;font-size:28px;line-height:1;padding:11px 20px 13px;border-radius:10px}
-.pn{flex:1;padding:42px 56px 30px;display:flex;flex-direction:column;border-top:10px solid #0b6b4f}
-h1{font-weight:700;line-height:1.32;color:#14181f;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
-.row{margin-top:auto;display:flex;align-items:center;gap:22px}
-.num{min-width:104px;height:104px;padding:0 16px;border-radius:24px;background:#0b6b4f;color:#fff;font-weight:700;font-size:62px;display:grid;place-items:center;line-height:1}
-.lbl{font-size:36px;line-height:1.3;color:#14181f;font-weight:700}
-.date{margin-left:auto;font-size:28px;color:#5d6675;text-align:right;line-height:1.3}
-.ft{height:100px;background:#0b6b4f;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 56px;flex:none}
-.ft b{font-size:44px;font-weight:700;letter-spacing:-.01em}
-.ft span{font-size:28px;opacity:.9;font-weight:500}
-.nophoto{background:linear-gradient(160deg,#0b6b4f 0%%,#064534 100%%)}
-.nophoto .body{flex:1;padding:80px 64px 30px;display:flex;flex-direction:column}
-.nophoto .cat{position:static;align-self:flex-start;margin-bottom:44px}
-.nophoto h1{color:#fff;-webkit-line-clamp:8;margin:auto 0}
-.nophoto .row{margin-top:auto;padding-bottom:36px}
-.nophoto .num{background:#fff;color:#0b6b4f}
-.nophoto .lbl{color:#fff}
-.nophoto .date{color:rgba(255,255,255,.8)}
-.nophoto .ft{background:rgba(0,0,0,.25)}
-""" % {"w": W, "h": H}
+.pn{flex:1;padding:38px 56px 26px;display:flex;flex-direction:column;border-top:10px solid #0b6b4f}
+h1{font-weight:700;line-height:1.32;text-wrap:balance;color:#14181f;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.date{margin-top:auto;font-size:30px;color:#5d6675;line-height:1.3}
+.ft{height:110px;background:#0b1913;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 48px;flex:none}
+.brand{display:flex;align-items:center;gap:22px}
+.logo svg{width:70px;height:70px;display:block}
+.ft b{font-size:46px;font-weight:700;letter-spacing:-.01em}
+.ft span.url{font-size:28px;opacity:.85;font-weight:500}
+""" % {"w": W, "h": H, "ph": PHOTO_H}
 
 
-def headline_size(text: str, photo: bool) -> int:
+def headline_size(text: str) -> int:
     n = len(text)
-    sizes = (80, 70, 62, 52) if photo else (96, 84, 72, 62)
-    return sizes[0] if n <= 55 else sizes[1] if n <= 85 else sizes[2] if n <= 120 else sizes[3]
+    return 84 if n <= 45 else 72 if n <= 70 else 62 if n <= 95 else 54 if n <= 130 else 48
 
 
-def card_html(title: str, n: int, category: str, credit: str, date_label: str, site: str,
-              photo: tuple = None, ui: str = "bn", brand: str = "Beyond Bangla") -> str:
-    """The card as one self-contained page: fonts and photo are embedded."""
+def card_html(title: str, category: str, credit: str, date_label: str, site: str, photo: tuple = None,
+              ui: str = "bn", brand: str = "Beyond Bangla", photo_url: str = "", font_css: str = None) -> str:
+    """The card as one self-contained page: fonts, logo and photo are embedded.
+    `photo_url` (instead of `photo`) is only for previews in a browser."""
     e = html.escape
-    num = str(n).translate(ASCII_TO_BN) if ui == "bn" else str(n)
-    label = "টি সংবাদমাধ্যম<br>এই খবর প্রকাশ করেছে" if ui == "bn" else "outlets<br>reported this story"
-    cat = f'<span class="cat">{e(category)}</span>' if category else ""
-    size = headline_size(title, bool(photo))
-    row = f'<div class="row"><div class="num">{e(num)}</div><div class="lbl">{label}</div><div class="date">{e(date_label)}</div></div>'
-    foot = f'<div class="ft"><b>{e(brand)}</b><span>{e(site)}</span></div>'
-    h1 = f'<h1 style="font-size:{size}px">{e(title)}</h1>'
     if photo:
         data, kind = photo
         src = f"data:{MIME[kind]};base64,{base64.b64encode(data).decode()}"
-        word = "ছবি" if ui == "bn" else "Photo"
-        cred = f'<span class="credit">{word}: {e(credit)}</span>' if credit else ""
-        body = (
-            f'<div class="ph"><img src="{src}" alt=""><div class="shade"></div>{cat}{cred}</div>'
-            f'<div class="pn">{h1}{row}</div>{foot}'
-        )
-        cls = "card"
     else:
-        body = f'<div class="body">{cat}{h1}{row}</div>{foot}'
-        cls = "card nophoto"
+        src = photo_url
+    if not src:
+        raise ValueError("a card needs a photo")
+    word = "ছবি" if ui == "bn" else "Photo"
+    cred = f'<span class="credit">{word}: {e(credit)}</span>' if credit else ""
+    cat = f'<span class="cat">{e(category)}</span>' if category else ""
+    h1 = f'<h1 style="font-size:{headline_size(title)}px">{e(title)}</h1>'
+    foot = f'<div class="ft"><div class="brand"><span class="logo">{logo_svg()}</span><b>{e(brand)}</b></div><span class="url">{e(site)}</span></div>'
+    body = (
+        f'<div class="ph"><img src="{e(src, quote=True)}" alt=""><div class="shade"></div>{cat}{cred}</div>'
+        f'<div class="pn">{h1}<div class="date">{e(date_label)}</div></div>{foot}'
+    )
+    css = _font_css() if font_css is None else font_css
     return (
-        f'<!doctype html><html lang="{ui}"><head><meta charset="utf-8"><style>{_font_css()}{CARD_CSS}</style></head>'
-        f'<body><div class="{cls}">{body}</div></body></html>'
+        f'<!doctype html><html lang="{ui}"><head><meta charset="utf-8"><style>{css}{CARD_CSS}</style></head>'
+        f'<body><div class="card">{body}</div></body></html>'
     )
 
 
@@ -339,72 +351,73 @@ def render_png(page: str, out: Path, chrome: str = "") -> None:
     out.write_bytes(data)
 
 
-def caption(c: dict, credit_name: str, story_url: str, ui: str) -> str:
-    n = c["n_outlets"]
-    if c["lang"] == "bn":
-        num = str(n).translate(ASCII_TO_BN)
-        lines = [c["title"], "", f"{num}টি সংবাদমাধ্যম এই খবর প্রকাশ করেছে। সব পত্রিকার লিংক:", story_url]
-        if credit_name:
-            lines += ["", f"ছবি: {credit_name}"]
-    else:
-        lines = [c["title"], "", f"Reported by {n} outlets. Links to every report:", story_url]
-        if credit_name:
-            lines += ["", f"Photo: {credit_name}"]
-    return "\n".join(lines)
+def caption(c: dict) -> str:
+    """The post text is the headline and nothing else. The link goes in the first comment."""
+    return c["title"]
 
 
-def make_cards(chosen: list, ctx, lexicon, direct_ids: set, meta: dict, now: datetime, cfg: dict,
-               out_dir: Path, fetch_meta=None, get_image=None, render=None) -> list:
-    """Make one card per chosen story. Returns the queue entries (also written to out_dir/queue.json).
+def make_cards(candidates: list, ctx, lexicon, direct_ids: set, meta: dict, now: datetime, cfg: dict,
+               out_dir: Path, fetch_meta=None, get_image=None, render=None) -> tuple:
+    """Make cards for the first stories that have a sharp, usable photo.
+    Returns (queue entries, number of stories skipped). The queue is also written to out_dir/queue.json.
 
-    `get_image(url, user_agent)` and `render(page, path)` can be replaced in tests. When `render` is None
-    no card file is made, only the queue entry (this is the offline test mode)."""
+    A story with no usable photo is skipped, never posted without one. `get_image(url, user_agent)` and
+    `render(page, path)` can be replaced in tests. Without `get_image` or `render` (offline test mode)
+    nothing is made."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("*.png"):
         old.unlink()
     ua = cfg["user_agent"]
-    budget = {"left": int(cfg.get("social_page_fetch", 6))}
+    budget = {"left": int(cfg.get("social_page_fetch", 12))}
     tries = int(cfg.get("social_photo_tries", 3))
-    queue = []
-    for c in chosen:
-        photo, credit = None, ""
-        if get_image is not None:
-            n = 0
-            for url, outlet in photo_candidates(c, direct_ids, meta, now, ua, fetch_meta, budget):
-                if n >= tries:
-                    break
-                n += 1
-                try:
-                    got = get_image(url, ua)
-                except Exception:
-                    got = None
-                if got:
-                    photo, credit = got, ctx.outlet_name(outlet)
-                    break
+    want = int(cfg.get("social_max_per_run", 1))
+    generic = generic_images(meta)
+    queue, skipped = [], 0
+    for c in candidates:
+        if len(queue) >= want:
+            break
+        if get_image is None or render is None:
+            skipped += 1
+            continue
+        photo, credit, photo_url, n = None, "", "", 0
+        for url, outlet in photo_candidates(c, direct_ids, meta, now, ua, fetch_meta, budget):
+            if n >= tries:
+                break
+            if GENERIC_IMG.search(url) or url in generic:
+                continue  # a logo or stand-in picture, not a photo of the story
+            n += 1
+            try:
+                got = get_image(url, ua)
+            except Exception:
+                got = None
+            if got:
+                photo, credit, photo_url = got, ctx.outlet_name(outlet), url
+                break
+        if not photo:
+            skipped += 1
+            continue
         local = datetime.fromisoformat(c["latest"]).astimezone(ctx.tz)
         date_label = f"{ctx.n(local.day)} {ctx.t['months'][local.month - 1]} {ctx.n(local.year)}"
-        story_url = f"{ctx.site_url}/story/{c['id']}.html"
         page = card_html(
-            c["title"], c["n_outlets"], lexicon.category_name(c.get("cat", "national"), ctx.ui), credit,
-            date_label, ctx.site_url.replace("https://", "").replace("http://", ""), photo, c["lang"],
-            cfg.get("site_name", "Beyond Bangla"),
+            c["title"], lexicon.category_name(c.get("cat", "national"), ctx.ui), credit, date_label,
+            ctx.site_url.replace("https://", "").replace("http://", ""), photo, c["lang"], cfg.get("site_name", "Beyond Bangla"),
         )
         name = f"{c['id']}.png"
-        if render is not None:
-            try:
-                render(page, out_dir / name)
-            except Exception as exc:  # a card that cannot be drawn is skipped, the site is not affected
-                print(f"Card for {c['id']} failed: {exc}", file=sys.stderr)
-                continue
+        try:
+            render(page, out_dir / name)
+        except Exception as exc:  # a card that cannot be drawn is skipped, the site is not affected
+            print(f"Card for {c['id']} failed: {exc}", file=sys.stderr)
+            skipped += 1
+            continue
+        story_url = f"{ctx.site_url}/story/{c['id']}.html"
         queue.append({
-            "id": c["id"], "title": c["title"], "n": c["n_outlets"], "lang": c["lang"],
-            "card": name if render is not None else "", "photo_credit": credit if photo else "",
-            "caption": caption(c, credit if photo else "", story_url, ctx.ui),
+            "id": c["id"], "title": c["title"], "n": c["n_outlets"], "lang": c["lang"], "card": name,
+            "photo_credit": credit, "photo_url": photo_url, "caption": caption(c), "comment": story_url,
             "urls": [a["url"] for a in c["articles"]], "story_url": story_url,
         })
     (out_dir / "queue.json").write_text(json.dumps(queue, ensure_ascii=False, indent=1), encoding="utf-8")
-    return queue
+    return queue, skipped
 
 
 # ---------------------------------------------------------------- posting
@@ -416,23 +429,8 @@ class FBError(Exception):
         self.status, self.code = status, code
 
 
-def post_photo(page_id: str, token: str, png: bytes, text: str, version: str = "v25.0", timeout: int = 90) -> dict:
-    """Post one photo to a Facebook Page. Returns {'id': photo id, 'post_id': post id}."""
-    boundary = uuid.uuid4().hex
-    parts = []
-    for k, v in (("caption", text), ("published", "true"), ("access_token", token)):
-        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode("utf-8"))
-    parts.append(
-        f'--{boundary}\r\nContent-Disposition: form-data; name="source"; filename="card.png"\r\n'
-        "Content-Type: image/png\r\n\r\n".encode("utf-8") + png + b"\r\n"
-    )
-    parts.append(f"--{boundary}--\r\n".encode("utf-8"))
-    req = urllib.request.Request(
-        f"https://graph.facebook.com/{version}/{page_id}/photos",
-        data=b"".join(parts),
-        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
-        method="POST",
-    )
+def _graph(url: str, body: bytes, headers: dict, token: str, timeout: int) -> dict:
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
@@ -447,7 +445,42 @@ def post_photo(page_id: str, token: str, png: bytes, text: str, version: str = "
         raise FBError(0, f"network problem: {exc.reason}") from None
 
 
-def post_queue(queue_dir: Path, data_dir: Path, now: datetime, cfg: dict, env: dict, poster=post_photo) -> dict:
+def post_photo(page_id: str, token: str, png: bytes, text: str, version: str = "v25.0", timeout: int = 90) -> dict:
+    """Post one photo to a Facebook Page. Returns {'id': photo id, 'post_id': post id}."""
+    boundary = uuid.uuid4().hex
+    parts = []
+    for k, v in (("caption", text), ("published", "true"), ("access_token", token)):
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode("utf-8"))
+    parts.append(
+        f'--{boundary}\r\nContent-Disposition: form-data; name="source"; filename="card.png"\r\n'
+        "Content-Type: image/png\r\n\r\n".encode("utf-8") + png + b"\r\n"
+    )
+    parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+    return _graph(
+        f"https://graph.facebook.com/{version}/{page_id}/photos", b"".join(parts),
+        {"Content-Type": f"multipart/form-data; boundary={boundary}"}, token, timeout,
+    )
+
+
+def post_comment(post_id: str, token: str, text: str, version: str = "v25.0", timeout: int = 60) -> dict:
+    """Comment on a post as the Page. Returns {'id': comment id}."""
+    body = urllib.parse.urlencode({"message": text, "access_token": token}).encode("utf-8")
+    return _graph(
+        f"https://graph.facebook.com/{version}/{post_id}/comments", body,
+        {"Content-Type": "application/x-www-form-urlencoded"}, token, timeout,
+    )
+
+
+def _hint(exc: "FBError") -> str:
+    if exc.code == 190:
+        return " (the token is expired or wrong: make a new one)"
+    if exc.code in (10, 200, 283):
+        return " (the token lacks a permission: check the list in the README)"
+    return ""
+
+
+def post_queue(queue_dir: Path, data_dir: Path, now: datetime, cfg: dict, env: dict,
+               poster=post_photo, commenter=post_comment) -> dict:
     """Post what the build queued. Returns a summary dict. Never raises for a Facebook problem."""
     queue_dir = Path(queue_dir)
     try:
@@ -456,34 +489,59 @@ def post_queue(queue_dir: Path, data_dir: Path, now: datetime, cfg: dict, env: d
         queue = []
     state = read_state(data_dir)
     tz = timezone(timedelta(hours=cfg.get("utc_offset_hours", 6)))
+    version = cfg.get("fb_graph_version", "v25.0")
     page_id, token = env.get("FB_PAGE_ID", "").strip(), env.get("FB_PAGE_TOKEN", "").strip()
-    out = {"queued": len(queue), "posted": [], "mode": "live" if (page_id and token) else "dry run", "note": ""}
-    if not queue:
-        out["note"] = "nothing queued"
+    live = bool(page_id and token)
+    out = {"queued": len(queue), "posted": [], "mode": "live" if live else "dry run", "note": ""}
+    changed = False
+
+    # A post whose link comment failed earlier gets another try, for up to a day.
+    if live:
+        for p in state["posted"]:
+            if p.get("link_pending") and p.get("fb") and p.get("link") and now - datetime.fromisoformat(p["t"]) < timedelta(hours=24):
+                try:
+                    commenter(p["fb"], token, p["link"], version)
+                    p["link_pending"] = False
+                    changed = True
+                except FBError as exc:
+                    out["note"] = f"Facebook refused the link comment: {exc}{_hint(exc)}"
+                    break
+
+    def done():
+        if changed:
+            write_state(data_dir, state, now)
         return out
+
+    if not queue:
+        out["note"] = out["note"] or "nothing queued"
+        return done()
     why = may_post_now(state, now, cfg, tz)
     if why:
-        out["note"] = why
-        return out
-    for q in queue:
-        if not (page_id and token):
-            out["note"] = "FB_PAGE_ID or FB_PAGE_TOKEN is not set, so nothing was posted"
-            continue
-        if not q.get("card") or not (queue_dir / q["card"]).exists():
-            out["note"] = f"card for {q['id']} is missing"
-            continue
-        try:
-            res = poster(page_id, token, (queue_dir / q["card"]).read_bytes(), q["caption"], cfg.get("fb_graph_version", "v25.0"))
-        except FBError as exc:
-            hint = " (the token is expired or wrong: make a new one)" if exc.code == 190 else ""
-            out["note"] = f"Facebook refused: {exc}{hint}"
-            break
-        state["posted"].append({"id": q["id"], "t": now.isoformat(), "urls": q["urls"], "fb": res.get("post_id") or res.get("id", "")})
-        out["posted"].append({"id": q["id"], "title": q["title"], "fb": res.get("post_id") or res.get("id", "")})
-        break  # one post per run is the rule; the gap check decides when the next one may go
-    if out["posted"]:
-        write_state(data_dir, state, now)
-    return out
+        out["note"] = out["note"] or why
+        return done()
+    if not live:
+        out["note"] = "FB_PAGE_ID or FB_PAGE_TOKEN is not set, so nothing was posted"
+        return done()
+    q = queue[0]  # one post per run; the gap check decides when the next one may go
+    if not q.get("card") or not (queue_dir / q["card"]).exists():
+        out["note"] = f"card for {q['id']} is missing"
+        return done()
+    try:
+        res = poster(page_id, token, (queue_dir / q["card"]).read_bytes(), q["caption"], version)
+    except FBError as exc:
+        out["note"] = f"Facebook refused: {exc}{_hint(exc)}"
+        return done()
+    fb = res.get("post_id") or res.get("id", "")
+    rec = {"id": q["id"], "t": now.isoformat(), "urls": q["urls"], "fb": fb, "link": q["comment"], "link_pending": False}
+    state["posted"].append(rec)
+    changed = True
+    out["posted"].append({"id": q["id"], "title": q["title"], "fb": fb})
+    try:
+        commenter(fb, token, q["comment"], version)
+    except FBError as exc:
+        rec["link_pending"] = True  # tried again on the next run
+        out["note"] = f"posted, but the link comment failed: {exc}{_hint(exc)}"
+    return done()
 
 
 def main(argv=None) -> int:
@@ -502,7 +560,7 @@ def main(argv=None) -> int:
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
             fh.write("\n### Facebook\n\n" + "\n".join(lines) + "\n")
-    if res["note"].startswith("Facebook refused"):
+    if "refused" in res["note"] or "failed" in res["note"]:
         print(f"::warning::{res['note']}")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:

@@ -233,10 +233,13 @@ def main(argv=None) -> int:
                 fh.write("\nWord pairs seen often that lexicon.json does not know yet: " + guess + "\n")
 
     # Picture cards for Facebook. They go to a folder outside the site; a later workflow step posts them.
+    # A story without a sharp, usable photo gets no card.
     chrome = "" if args.fixtures else social.find_chrome()
+    skipped = 0
     try:
-        queue = social.make_cards(
-            chosen, ctx, lexicon, direct_ids, meta, now, cfg, Path(args.social_out) if args.social_out else out.parent / "social_out",
+        queue, skipped = social.make_cards(
+            chosen, ctx, lexicon, direct_ids, meta, now, cfg,
+            Path(args.social_out) if args.social_out else out.parent / "social_out",
             None if args.fixtures else lead.fetch_meta,
             None if args.fixtures else social.fetch_image,
             (lambda page, path: social.render_png(page, path, chrome)) if chrome else None,
@@ -245,8 +248,8 @@ def main(argv=None) -> int:
         print(f"Cards failed: {exc}", file=sys.stderr)
         queue = []
     social_line = "Facebook cards: " + (
-        "; ".join(f"{q['n']} outlets, photo: {q['photo_credit'] or 'none'}, card: {'yes' if q['card'] else 'no'}" for q in queue)
-        if queue else f"none ({social_why or 'no card could be made'})"
+        "; ".join(f"{q['n']} outlets, photo: {q['photo_credit']} {q['photo_url']}" for q in queue)
+        if queue else f"none ({social_why or f'{skipped} stories had no sharp photo' if skipped else 'no card could be made'})"
     )
     print(social_line)
     if summary:
