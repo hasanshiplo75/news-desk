@@ -916,12 +916,25 @@ class SocialTests(unittest.TestCase):
         self.assertIsNone(social.image_info(b"<svg onload=alert(1)></svg>"))
         self.assertIsNone(social.image_info(b"GIF89a" + b"\x00" * 40))
 
-    def test_small_or_huge_photos_are_refused(self):
+    def test_photos_that_would_look_blurry_are_refused(self):
         from aggregator import social
-        self.assertIsNotNone(social.check_photo(_png(900, 600)))
+        self.assertIsNotNone(social.check_photo(_png(1200, 800)))   # fills the card without enlarging
+        self.assertIsNotNone(social.check_photo(_png(1200, 630)))   # the usual share-image size
+        self.assertIsNotNone(social.check_photo(_png(900, 600)))    # enlarged about 1.27 times: still sharp
+        self.assertIsNone(social.check_photo(_png(800, 450)))       # enlarged 1.7 times: blurry
+        self.assertIsNone(social.check_photo(_png(600, 400)))
         self.assertIsNone(social.check_photo(_png(300, 200)))
         self.assertIsNone(social.check_photo(b""))
         self.assertIsNone(social.check_photo(b"\x89PNG\r\n\x1a\n" + b"\x00" * (social.MAX_IMG + 10)))
+
+    def test_logos_and_shared_stand_in_pictures_are_not_photos(self):
+        from aggregator import social
+        meta = {f"https://p/{i}": {"img": "https://cdn/x.jpg", "t": "2026-12-24T00:00:00+00:00"} for i in range(3)}
+        meta["https://p/9"] = {"img": "https://cdn/real.jpg", "t": "2026-12-24T00:00:00+00:00"}
+        self.assertEqual(social.generic_images(meta), {"https://cdn/x.jpg"})
+        for url in ("https://a/logo.png", "https://a/images/placeholder.jpg", "https://a/no-image.jpg", "https://a/default-thumb.jpg"):
+            self.assertTrue(social.GENERIC_IMG.search(url), url)
+        self.assertFalse(social.GENERIC_IMG.search("https://a/sites/default/files/2026/12/photo.jpg"))
 
     def test_fetch_image_refuses_odd_addresses_without_any_request(self):
         from aggregator import social
@@ -948,11 +961,11 @@ class SocialTests(unittest.TestCase):
         self.assertEqual(len(urls), 3)
 
     # ----- choosing
-    def test_choose_takes_the_biggest_recent_unposted_story(self):
+    def test_choose_lists_the_biggest_recent_unposted_stories_first(self):
         from aggregator import social
         a, b = self.story(n=5, url="https://a.example/1"), self.story(n=9, url="https://b.example/2")
         got, why = social.choose([a, b], self.NOW, self.cfg, {"posted": []}, self.tz)
-        self.assertEqual([c["n_outlets"] for c in got], [9])
+        self.assertEqual([c["n_outlets"] for c in got], [9, 5])
         self.assertEqual(why, "")
 
     def test_choose_skips_small_old_english_and_sensitive_stories(self):
@@ -995,66 +1008,79 @@ class SocialTests(unittest.TestCase):
     # ----- the card
     def test_card_html_escapes_text_and_embeds_everything(self):
         from aggregator import social
-        page = social.card_html('<script>alert(1)</script> "x"', 7, "রাজনীতি", 'A <b>"B"</b>', "২৪ ডিসেম্বর ২০২৬", "site.example",
+        page = social.card_html('<script>alert(1)</script> "x"', "রাজনীতি", 'A <b>"B"</b>', "২৪ ডিসেম্বর ২০২৬", "site.example",
                                 (_png(900, 600), "png"), "bn")
         self.assertTrue("<script" not in page)
         self.assertTrue("A <b>" not in page)
         self.assertTrue("data:image/png;base64," in page)
         self.assertTrue("ছবি: A &lt;b&gt;" in page)
         self.assertTrue("@font-face" in page)
-        self.assertTrue("http" not in page)  # nothing is loaded from the internet
+        self.assertTrue("http" not in page.replace("http://www.w3.org", ""))  # nothing is loaded from the internet
 
-    def test_card_without_photo_is_text_only(self):
+    def test_card_has_the_logo_and_site_name_and_no_outlet_count(self):
         from aggregator import social
-        page = social.card_html("একটি খবর", 4, "জাতীয়", "", "২৪ ডিসেম্বর ২০২৬", "site.example", None, "bn")
-        self.assertIn("nophoto", page)
-        self.assertNotIn("<img", page)
-        self.assertIn("৪", page)
+        page = social.card_html("একটি খবর", "জাতীয়", "প্রথম আলো", "২৪ ডিসেম্বর ২০২৬", "mysite.example", (_png(900, 600), "png"), "bn")
+        self.assertIn("<svg", page)               # the logo from static/favicon.svg
+        self.assertIn("Beyond Bangla", page)
+        self.assertIn("mysite.example", page)     # the address comes from the caller (site_url in config.json)
+        self.assertNotIn("সংবাদমাধ্যম", page)      # no "N outlets reported this" on the card
+        self.assertNotIn("class=\"num\"", page)
 
-    def test_caption_credits_the_photo_and_links_the_story_page(self):
+    def test_a_card_cannot_be_made_without_a_photo(self):
+        from aggregator import social
+        with self.assertRaises(ValueError):
+            social.card_html("একটি খবর", "জাতীয়", "", "২৪ ডিসেম্বর ২০২৬", "site.example", None, "bn")
+
+    def test_the_caption_is_the_headline_only(self):
         from aggregator import social
         c = self.story(n=12, title="একটি খবর")
-        text = social.caption(c, "প্রথম আলো", "https://site.example/story/s1.html", "bn")
-        self.assertIn("১২টি সংবাদমাধ্যম", text)
-        self.assertIn("ছবি: প্রথম আলো", text)
-        self.assertIn("https://site.example/story/s1.html", text)
-        self.assertNotIn("ছবি:", social.caption(c, "", "https://site.example/x", "bn"))
-        en = social.caption(self.story(n=3, lang="en", title="A story"), "Daily Star", "https://s/x", "en")
-        self.assertIn("Reported by 3 outlets", en)
-        self.assertIn("Photo: Daily Star", en)
+        self.assertEqual(social.caption(c), "একটি খবর")
 
-    def make(self, chosen, get_image, render, out):
-        from datetime import datetime
+    def make(self, chosen, get_image, render, out, **cfg_extra):
         from aggregator import render as rnd, social, topics
-        ctx = rnd.Ctx(self.cfg, [{"id": f"o{i}", "name": f"Paper {i}"} for i in range(12)], self.NOW)
+        cfg = dict(self.cfg, **cfg_extra)
+        ctx = rnd.Ctx(cfg, [{"id": f"o{i}", "name": f"Paper {i}"} for i in range(12)], self.NOW)
         lex = topics.Lexicon.load(ROOT / "lexicon.json")
-        return social.make_cards(chosen, ctx, lex, {f"o{i}" for i in range(12)}, {}, self.NOW, self.cfg, out, None, get_image, render)
+        return social.make_cards(chosen, ctx, lex, {f"o{i}" for i in range(12)}, {}, self.NOW, cfg, out, None, get_image, render)
 
-    def test_make_cards_uses_a_photo_with_credit_and_writes_the_queue(self):
+    def test_make_cards_uses_a_photo_with_credit_and_queues_the_link_comment(self):
         tmp = Path(tempfile.mkdtemp())
         try:
             c = self.story(n=6)
             c["articles"][0]["img"] = "https://img.example/a.jpg"
             made = []
-            q = self.make([c], lambda url, ua: (_png(900, 600), "png"), lambda page, path: made.append((page, path)), tmp)
-            self.assertEqual(len(q), 1)
+            q, skipped = self.make([c], lambda url, ua: (_png(1200, 800), "png"), lambda page, path: made.append((page, path)), tmp)
+            self.assertEqual((len(q), skipped), (1, 0))
             self.assertEqual(q[0]["photo_credit"], "Paper 0")
-            self.assertIn("ছবি: Paper 0", q[0]["caption"])
+            self.assertEqual(q[0]["caption"], c["title"])
+            self.assertEqual(q[0]["comment"], f"{self.cfg['site_url']}/story/{c['id']}.html")
             self.assertIn("data:image/png", made[0][0])
             self.assertEqual(json.loads((tmp / "queue.json").read_text(encoding="utf-8"))[0]["id"], c["id"])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
-    def test_make_cards_falls_back_to_text_when_no_photo_works(self):
+    def test_a_story_without_a_usable_photo_is_skipped_and_the_next_one_is_used(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            a, b = self.story(n=9, url="https://a.example/1"), self.story(n=6, url="https://b.example/2")
+            a["articles"][0]["img"] = "https://img.example/a.jpg"
+            b["articles"][0]["img"] = "https://img.example/b.jpg"
+            made = []
+            q, skipped = self.make([a, b], lambda url, ua: None if url.endswith("a.jpg") else (_png(1200, 800), "png"),
+                                   lambda page, path: made.append(page), tmp)
+            self.assertEqual([x["id"] for x in q], [b["id"]])
+            self.assertEqual(skipped, 1)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_without_any_photo_nothing_is_queued(self):
         tmp = Path(tempfile.mkdtemp())
         try:
             c = self.story(n=6)
-            c["articles"][0]["img"] = "https://img.example/a.jpg"
-            made = []
-            q = self.make([c], lambda url, ua: None, lambda page, path: made.append(page), tmp)
-            self.assertEqual(q[0]["photo_credit"], "")
-            self.assertNotIn("ছবি:", q[0]["caption"])
-            self.assertIn("nophoto", made[0])
+            c["articles"][0]["img"] = "https://img.example/logo.png"   # a logo is not a photo
+            q, skipped = self.make([c], lambda url, ua: (_png(1200, 800), "png"), lambda page, path: None, tmp)
+            self.assertEqual((q, skipped), ([], 1))
+            self.assertEqual(json.loads((tmp / "queue.json").read_text(encoding="utf-8")), [])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -1063,7 +1089,10 @@ class SocialTests(unittest.TestCase):
         try:
             def boom(page, path):
                 raise RuntimeError("no chrome")
-            self.assertEqual(self.make([self.story()], None, boom, tmp), [])
+            c = self.story()
+            c["articles"][0]["img"] = "https://img.example/a.jpg"
+            q, skipped = self.make([c], lambda url, ua: (_png(1200, 800), "png"), boom, tmp)
+            self.assertEqual((q, skipped), ([], 1))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -1072,57 +1101,91 @@ class SocialTests(unittest.TestCase):
         from aggregator import social
         tmp = Path(tempfile.mkdtemp())
         try:
-            page = social.card_html("বীর মুক্তিযোদ্ধার মৃত্যুতে শোক", 9, "রাজনীতি", "প্রথম আলো", "২৪ ডিসেম্বর ২০২৬", "site.example",
-                                    (_png(900, 600), "png"), "bn")
+            page = social.card_html("বীর মুক্তিযোদ্ধার মৃত্যুতে শোক", "রাজনীতি", "প্রথম আলো", "২৪ ডিসেম্বর ২০২৬", "site.example",
+                                    (_png(1200, 800), "png"), "bn")
             social.render_png(page, tmp / "c.png")
             self.assertEqual(social.image_info((tmp / "c.png").read_bytes()), ("png", social.W, social.H))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
     # ----- posting
-    def queue_dir(self, tmp, n=1):
+    def queue_dir(self, tmp):
         (tmp / "q").mkdir()
         (tmp / "q" / "s1.png").write_bytes(_png(40, 40))
         (tmp / "q" / "queue.json").write_text(json.dumps([
-            {"id": "s1", "title": "T", "n": 5, "lang": "bn", "card": "s1.png", "caption": "cap", "urls": ["https://a/1"]}
+            {"id": "s1", "title": "T", "n": 5, "lang": "bn", "card": "s1.png", "caption": "T",
+             "comment": "https://site.example/story/s1.html", "urls": ["https://a/1"]}
         ]), encoding="utf-8")
         return tmp / "q"
+
+    ENV = {"FB_PAGE_ID": "99", "FB_PAGE_TOKEN": "tok"}
 
     def test_without_secrets_it_is_a_dry_run_and_posts_nothing(self):
         from aggregator import social
         tmp = Path(tempfile.mkdtemp())
         try:
             called = []
-            res = social.post_queue(self.queue_dir(tmp), tmp / "d", self.NOW, self.cfg, {}, lambda *a, **k: called.append(a))
+            res = social.post_queue(self.queue_dir(tmp), tmp / "d", self.NOW, self.cfg, {}, lambda *a, **k: called.append(a), lambda *a, **k: called.append(a))
             self.assertEqual(res["mode"], "dry run")
             self.assertEqual((res["posted"], called), ([], []))
             self.assertFalse((tmp / "d" / "social.json").exists())
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
-    def test_it_posts_one_card_records_it_and_waits_for_the_gap(self):
+    def test_it_posts_the_headline_then_the_link_as_a_comment_and_waits_for_the_gap(self):
         from datetime import timedelta
         from aggregator import social
         tmp = Path(tempfile.mkdtemp())
         try:
-            sent = []
+            sent, comments = [], []
 
             def fake(page_id, token, png, text, version):
                 sent.append((page_id, token, len(png), text, version))
                 return {"id": "1", "post_id": "99_1"}
 
-            env = {"FB_PAGE_ID": "99", "FB_PAGE_TOKEN": "tok"}
+            def comment(post_id, token, text, version):
+                comments.append((post_id, token, text))
+                return {"id": "c1"}
+
             qd = self.queue_dir(tmp)
-            res = social.post_queue(qd, tmp / "d", self.NOW, self.cfg, env, fake)
+            res = social.post_queue(qd, tmp / "d", self.NOW, self.cfg, self.ENV, fake, comment)
             self.assertEqual(res["mode"], "live")
             self.assertEqual(res["posted"][0]["fb"], "99_1")
             self.assertEqual(sent[0][:2], ("99", "tok"))
-            self.assertEqual(sent[0][3], "cap")
+            self.assertEqual(sent[0][3], "T")                                   # caption: the headline only
+            self.assertEqual(comments, [("99_1", "tok", "https://site.example/story/s1.html")])
             state = social.read_state(tmp / "d")
             self.assertEqual(state["posted"][0]["urls"], ["https://a/1"])
-            again = social.post_queue(qd, tmp / "d", self.NOW + timedelta(minutes=10), self.cfg, env, fake)
+            self.assertFalse(state["posted"][0]["link_pending"])
+            again = social.post_queue(qd, tmp / "d", self.NOW + timedelta(minutes=10), self.cfg, self.ENV, fake, comment)
             self.assertEqual(again["posted"], [])
             self.assertEqual(len(sent), 1)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_a_failed_link_comment_is_retried_on_the_next_run(self):
+        from datetime import timedelta
+        from aggregator import social
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            def fake(*a, **k):
+                return {"post_id": "99_1"}
+
+            def refuse(*a, **k):
+                raise social.FBError(403, "Permissions error", 200)
+
+            qd = self.queue_dir(tmp)
+            res = social.post_queue(qd, tmp / "d", self.NOW, self.cfg, self.ENV, fake, refuse)
+            self.assertEqual(len(res["posted"]), 1)
+            self.assertIn("link comment failed", res["note"])
+            self.assertIn("permission", res["note"])
+            self.assertTrue(social.read_state(tmp / "d")["posted"][0]["link_pending"])
+            got = []
+            later = social.post_queue(qd, tmp / "d", self.NOW + timedelta(minutes=30), self.cfg, self.ENV, fake,
+                                      lambda pid, tok, text, ver: got.append((pid, text)))
+            self.assertEqual(got, [("99_1", "https://site.example/story/s1.html")])
+            self.assertFalse(social.read_state(tmp / "d")["posted"][0]["link_pending"])
+            self.assertEqual(later["posted"], [])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -1133,7 +1196,7 @@ class SocialTests(unittest.TestCase):
             def refuse(*a, **k):
                 raise social.FBError(400, "Error validating access token", 190)
 
-            res = social.post_queue(self.queue_dir(tmp), tmp / "d", self.NOW, self.cfg, {"FB_PAGE_ID": "99", "FB_PAGE_TOKEN": "tok"}, refuse)
+            res = social.post_queue(self.queue_dir(tmp), tmp / "d", self.NOW, self.cfg, self.ENV, refuse)
             self.assertEqual(res["posted"], [])
             self.assertIn("Facebook refused", res["note"])
             self.assertIn("expired", res["note"])
@@ -1141,7 +1204,7 @@ class SocialTests(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
-    def test_post_photo_sends_the_token_in_the_body_and_hides_it_in_errors(self):
+    def test_graph_calls_send_the_token_in_the_body_and_hide_it_in_errors(self):
         import io
         import urllib.error
         import urllib.request
@@ -1162,20 +1225,25 @@ class SocialTests(unittest.TestCase):
 
         with mock.patch.object(urllib.request, "urlopen", ok):
             res = social.post_photo("99", "SECRET", _png(10, 10), "হ্যালো", "v25.0")
-        self.assertEqual(res["post_id"], "9_1")
-        self.assertEqual(seen["url"], "https://graph.facebook.com/v25.0/99/photos")
-        self.assertNotIn("SECRET", seen["url"])
-        self.assertIn(b"SECRET", seen["body"])
-        self.assertIn("হ্যালো".encode("utf-8"), seen["body"])
+            self.assertEqual(res["post_id"], "9_1")
+            self.assertEqual(seen["url"], "https://graph.facebook.com/v25.0/99/photos")
+            self.assertNotIn("SECRET", seen["url"])
+            self.assertIn(b"SECRET", seen["body"])
+            self.assertIn("হ্যালো".encode("utf-8"), seen["body"])
+            social.post_comment("99_1", "SECRET", "https://site.example/story/x.html", "v25.0")
+            self.assertEqual(seen["url"], "https://graph.facebook.com/v25.0/99_1/comments")
+            self.assertNotIn("SECRET", seen["url"])
+            self.assertIn(b"message=https%3A%2F%2Fsite.example%2Fstory%2Fx.html", seen["body"])
 
         def bad(req, timeout=0):
             raise urllib.error.HTTPError(req.full_url, 400, "bad", {}, io.BytesIO(b'{"error":{"message":"Invalid token SECRET here","code":190}}'))
 
         with mock.patch.object(urllib.request, "urlopen", bad):
-            with self.assertRaises(social.FBError) as cm:
-                social.post_photo("99", "SECRET", _png(10, 10), "x")
-        self.assertNotIn("SECRET", str(cm.exception))
-        self.assertEqual(cm.exception.code, 190)
+            for call in (lambda: social.post_photo("99", "SECRET", _png(10, 10), "x"), lambda: social.post_comment("9_1", "SECRET", "x")):
+                with self.assertRaises(social.FBError) as cm:
+                    call()
+                self.assertNotIn("SECRET", str(cm.exception))
+                self.assertEqual(cm.exception.code, 190)
 
     def test_build_writes_a_queue_outside_the_site_folder(self):
         tmp = Path(tempfile.mkdtemp())
