@@ -37,7 +37,7 @@
   "social_max_per_run": 1,
   "social_min_gap_minutes": 50,
   "social_max_per_day": 10,
-  "social_page_fetch": 6,
+  "social_page_fetch": 12,
   "social_photo_tries": 3,
   "social_categories": [],
   "social_skip_words": [
@@ -51,5 +51,6 @@
     "suicide",
     "rape"
   ],
-  "fb_graph_version": "v25.0"
+  "fb_graph_version": "v25.0",
+  "social_candidates": 8
 }

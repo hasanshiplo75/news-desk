@@ -50,31 +50,46 @@ The poll is informal. Anyone can answer more than once by clearing their browser
 
 ## Facebook posting
 
-Each run, the build picks the biggest fresh story that many outlets reported and makes one picture card: the publisher's photo with a credit, the headline, and how many outlets reported it. When no usable photo is found, the card is text only. After the site is live, a second job (`post`) sends the card to your Facebook Page with the Graph API. The caption carries the link to the story page on this site and the photo credit.
+Each run, the build picks the biggest fresh story that many outlets reported and makes one picture card. The card shows the publisher's photo with a credit, the headline, the date, and the "Beyond Bangla" name with its logo (the same "B" as the browser tab icon) and the site address. It does not show how many outlets reported the story.
+
+**A story with no sharp, real photo is never posted.** The build tries the next story instead. There is no text-only card and no stand-in picture.
+
+After the site is live, a second job (`post`) sends the card to your Facebook Page with the Graph API.
+
+- The **caption** is the headline only.
+- The **link** to the story page on this site goes in the **first comment**, posted by the Page right after the post. If the comment fails, the next run tries again for up to a day.
 
 Nothing is posted until you add two secrets. Without them the job only says what it would post (see the run summary, section "Facebook"). The card images of each run are also kept for 2 days as a downloadable file named `social` on the run page (Actions, open a run, Artifacts).
 
 **Rules, all in `config.json`**
 
+- `site_url`: the address of the site. The card footer and the link in the comment both come from this one setting. When you get a domain, change it here (see "Changing the address" below).
 - `social_min_outlets` 4: a story needs at least this many outlets.
 - `social_max_age_hours` 3 and `social_max_story_hours` 12: the story must be fresh.
 - `social_min_gap_minutes` 50 and `social_max_per_day` 10: at most one post about every hour, and a daily cap. Days follow Dhaka time.
+- `social_candidates` 8: how many top stories the build may try before it gives up for this run.
 - `social_langs` `["bn"]`: add `"en"` to post English stories too.
 - `social_categories` `[]`: empty means all sections. Use `["politics", "economy"]` to limit them.
 - `social_skip_words`: stories with these words in the headline are never posted.
 - A story that was posted is never posted again, even when more outlets join it. What was posted is kept in `data/social.json` on the `data` branch.
 
-**Photos.** The photo comes from the publisher's feed or from the share tag of the outlet's own story page, with the outlet named on the card and in the caption. The build reads the outlet's robots.txt first and skips photos that are not allowed or are too small (under 480 px wide). The photo is drawn into the card that is sent to Facebook. The card is not published on this website. If an outlet objects, switch its feed off in `feeds.json`.
+**Photos.** The photo comes from the publisher's feed or from the share tag of the outlet's own story page, with the outlet named on the card. The build reads the outlet's robots.txt first. It refuses a photo that would have to be enlarged more than 1.4 times to fill the card (it would look blurry), logos, and any picture that many different stories share (a stand-in). The photo is drawn into the card that is sent to Facebook. The card is not published on this website. If an outlet objects, switch its feed off in `feeds.json`.
 
 **Setting it up once (about 15 minutes)**
 
 1. Make a Meta developer app (developers.facebook.com, type "Other" or "Business", use case "Manage everything on your Page"). Add yourself as admin. Keep it in development mode: a Page you manage yourself needs no app review.
-2. In the Graph API Explorer pick your app and your Page. Ask for the permissions `pages_show_list`, `pages_manage_posts` and `pages_read_engagement`.
+2. In the Graph API Explorer pick your app and your Page. Ask for the permissions `pages_show_list`, `pages_manage_posts`, `pages_read_engagement` and `pages_manage_engagement` (the last one lets the Page write the link comment).
 3. Make a long-lived Page access token. Get a long-lived user token with the "Access Token Debugger" (Extend), then call `/me/accounts` with it. The `access_token` shown next to your Page is the Page token. It does not expire while you stay an admin and the app stays active. The same call shows the Page `id`.
 4. In GitHub: Settings, Secrets and variables, Actions, New repository secret. Add `FB_PAGE_ID` (the Page id) and `FB_PAGE_TOKEN` (the Page token). Never put the token in a file in the repository.
 5. Run the workflow once by hand (Actions, build-and-deploy, Run workflow). The "Facebook" part of the summary says `live` and shows the post.
 
 If Facebook refuses (for example the token expired), the run shows a yellow warning with the reason. The site keeps building. Make a new token and replace the secret.
+
+**Changing the address (when you get a domain)**
+
+1. In the repository, open `config.json` and change `site_url` to the new address, for example `https://example.com`. No slash at the end.
+2. In Settings, Pages, enter the domain under "Custom domain" and follow GitHub's DNS hints.
+3. Run the workflow once. Cards and comment links use the new address from then on.
 
 Instagram is not wired in. It needs a Business or Creator account linked to the Page and a JPEG at a public address.
 
@@ -176,7 +191,3 @@ To run against the real feeds, use `python -m aggregator.build`.
 ## Making it earn money
 
 Ad networks such as AdSense can refuse sites that only repeat other people's content. Add something original: your own daily summary, explainers, a poll. Do that before you apply.
-
-## Next step: post to Facebook
-
-The file `site/data.json` lists the top stories. A second script can read it, draw a picture card and post it to a Facebook Page through the Graph API. That script is not included yet.
